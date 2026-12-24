@@ -1,1 +1,22 @@
-import type {Metadata} from "next"; import LabBuilder from "./lab-builder"; export const metadata:Metadata={title:"UNIVORA Lab"}; export default function Lab(){return <><section className="page-hero"><div className="container"><div className="breadcrumb">DORÉXIAUNIVORA / UNIVORA Lab</div><h1>Une idée mérite un cadre pour devenir un projet.</h1><p>Structurez votre besoin, votre objectif et les premières étapes de réalisation.</p></div></section><section className="section"><div className="container"><div className="notice">Prototype local : les fiches sont enregistrées dans le navigateur de cet appareil. Elles ne sont pas envoyées vers un serveur et ne sont pas accessibles depuis un autre appareil.</div><LabBuilder/></div></section></>}
+import type {Metadata} from "next";
+import LabBuilder from "./lab-builder";
+import PracticalTools from "./practical-tools";
+
+export const metadata:Metadata={title:"UNIVORA Lab"};
+
+export default function Lab(){
+  return <>
+    <section className="page-hero"><div className="container">
+      <div className="breadcrumb">DORÉXIAUNIVORA / UNIVORA Lab</div>
+      <h1>Une idée mérite un cadre pour devenir un projet.</h1>
+      <p>Un espace pratique pour apprendre, faire des estimations et structurer vos premières idées techniques.</p>
+    </div></section>
+    <section className="section"><div className="container">
+      <div className="notice">Transparence : les calculateurs fonctionnent dans votre navigateur. Les fiches de projet peuvent être enregistrées localement sur cet appareil ; elles ne sont pas envoyées vers un serveur.</div>
+      <PracticalTools/>
+      <div className="divider-space"/>
+      <div className="section-heading"><div className="eyebrow">Conception de projets</div><h2>Donnez une structure à votre idée</h2><p>Préparez une première fiche de cadrage avant de passer au prototype.</p></div>
+      <LabBuilder/>
+    </div></section>
+  </>;
+}
