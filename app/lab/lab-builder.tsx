@@ -40,6 +40,23 @@ export default function LabBuilder(){
     catch{setStatus("Copie indisponible. Sélectionnez le texte de la fiche.")}
   }
 
+  function download(){
+    if(!brief){setStatus("Générez ou ouvrez d’abord une fiche.");return}
+    try{
+      const safeName=(name.trim()||"projet").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase()||"projet";
+      const blob=new Blob([brief],{type:"text/plain;charset=utf-8"});
+      const objectUrl=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=objectUrl;
+      link.download="fiche-"+safeName+".txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+      setStatus("Téléchargement de la fiche lancé.");
+    }catch{setStatus("Le téléchargement n’a pas pu être lancé sur cet appareil.")}
+  }
+
   function save(){
     if(!brief){setStatus("Générez ou ouvrez d’abord une fiche.");return}
     const project:SavedProject={id:activeId||String(Date.now()),name:name.trim()||"Projet sans titre",domain,problem,target,solution,brief,updatedAt:Date.now()};
@@ -97,6 +114,7 @@ export default function LabBuilder(){
         <div className="actions">
           <button type="button" className="btn btn-dark" onClick={copy}>Copier</button>
           <button type="button" className="btn btn-light" onClick={save}>Enregistrer localement</button>
+          <button type="button" className="btn btn-light" onClick={download}>Télécharger .txt</button>
         </div>
         <div className="divider-space"/>
         <h3>Mes fiches enregistrées ({savedProjects.length})</h3>
