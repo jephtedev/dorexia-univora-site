@@ -7,6 +7,10 @@ function fmt(value:number, unit:string){return Number.isFinite(value)?value.toLo
 export default function PracticalTools(){
   const [voltage,setVoltage]=useState("12");
   const [resistance,setResistance]=useState("6");
+  const [lineVoltage,setLineVoltage]=useState("12");
+  const [lineCurrent,setLineCurrent]=useState("5");
+  const [lineLength,setLineLength]=useState("5");
+  const [section,setSection]=useState("2.5");
   const [watts,setWatts]=useState("100");
   const [hours,setHours]=useState("5");
   const [days,setDays]=useState("30");
@@ -26,6 +30,13 @@ export default function PracticalTools(){
     const i=u/r;
     return {current:i,power:u*i};
   },[voltage,resistance]);
+
+  const voltageDrop=useMemo(()=>{
+    const u=number(lineVoltage),i=number(lineCurrent),l=number(lineLength),s=number(section);
+    if(![u,i,l,s].every(Number.isFinite)||u<=0||i<0||l<0||s<=0)return null;
+    const drop=(2*0.0175*l*i)/s;
+    return {drop,percent:(drop/u)*100,received:u-drop};
+  },[lineVoltage,lineCurrent,lineLength,section]);
 
   const energy=useMemo(()=>{
     const p=number(watts),h=number(hours),d=number(days),t=number(tariff);
@@ -61,6 +72,16 @@ export default function PracticalTools(){
         <label htmlFor="du-voltage">Tension (volts, V)</label><input id="du-voltage" className="field" type="number" min="0" step="any" value={voltage} onChange={e=>setVoltage(e.target.value)}/>
         <label htmlFor="du-resistance">Résistance (ohms, Ω)</label><input id="du-resistance" className="field" type="number" min="0.000001" step="any" value={resistance} onChange={e=>setResistance(e.target.value)}/>
         {ohm?<div className="result" aria-live="polite"><strong>Résultats</strong><br/>Courant : {fmt(ohm.current,"A")}<br/>Puissance : {fmt(ohm.power,"W")}<br/><small>Formules : I = U ÷ R ; P = U × I.</small></div>:<p className="form-note" role="alert">Entrez une tension positive ou nulle et une résistance strictement supérieure à zéro.</p>}
+      </article>
+      <article id="voltage-drop" className="card">
+        <span className="pill">Électricité · Chute de tension DC</span><h3>Estimer une chute de tension</h3>
+        <p>Estimation pour une liaison cuivre à courant continu, avec deux conducteurs (aller-retour). Résistivité indicative du cuivre : 0,0175 Ω·mm²/m à 20 °C.</p>
+        <label htmlFor="du-line-voltage">Tension de départ (V)</label><input id="du-line-voltage" className="field" type="number" min="0.001" step="any" value={lineVoltage} onChange={e=>setLineVoltage(e.target.value)}/>
+        <label htmlFor="du-line-current">Courant (A)</label><input id="du-line-current" className="field" type="number" min="0" step="any" value={lineCurrent} onChange={e=>setLineCurrent(e.target.value)}/>
+        <label htmlFor="du-line-length">Longueur aller simple (m)</label><input id="du-line-length" className="field" type="number" min="0" step="any" value={lineLength} onChange={e=>setLineLength(e.target.value)}/>
+        <label htmlFor="du-section">Section du conducteur (mm²)</label><input id="du-section" className="field" type="number" min="0.001" step="any" value={section} onChange={e=>setSection(e.target.value)}/>
+        {voltageDrop?<div className="result" aria-live="polite"><strong>Estimation</strong><br/>Chute de tension : {fmt(voltageDrop.drop,"V")}<br/>Chute relative : {fmt(voltageDrop.percent,"%")}<br/>Tension estimée à l’arrivée : {fmt(voltageDrop.received,"V")}<br/><small>Formule simplifiée : ΔU = 2 × ρ × L × I ÷ S.</small></div>:<p className="form-note" role="alert">Entrez une tension positive, un courant et une longueur non négatifs, ainsi qu’une section supérieure à zéro.</p>}
+        <p className="notice">Cette estimation ne vérifie ni l’intensité admissible, ni l’échauffement, ni les protections, ni les normes locales. Elle ne remplace pas le dimensionnement par un professionnel qualifié.</p>
       </article>
       <article id="energy" className="card">
         <span className="pill">Énergie · Consommation</span><h3>Estimer une consommation</h3>
