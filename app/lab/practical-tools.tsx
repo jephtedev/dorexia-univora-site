@@ -7,6 +7,9 @@ function fmt(value:number, unit:string){return Number.isFinite(value)?value.toLo
 export default function PracticalTools(){
   const [voltage,setVoltage]=useState("12");
   const [resistance,setResistance]=useState("6");
+  const [r1,setR1]=useState("100");
+  const [r2,setR2]=useState("220");
+  const [r3,setR3]=useState("330");
   const [lineVoltage,setLineVoltage]=useState("12");
   const [lineCurrent,setLineCurrent]=useState("5");
   const [lineLength,setLineLength]=useState("5");
@@ -30,6 +33,14 @@ export default function PracticalTools(){
     const i=u/r;
     return {current:i,power:u*i};
   },[voltage,resistance]);
+
+  const resistorNetwork=useMemo(()=>{
+    const values=[r1,r2,r3].map(number);
+    if(!values.every(v=>Number.isFinite(v)&&v>0))return null;
+    const series=values.reduce((sum,v)=>sum+v,0);
+    const parallel=1/values.reduce((sum,v)=>sum+1/v,0);
+    return {series,parallel};
+  },[r1,r2,r3]);
 
   const voltageDrop=useMemo(()=>{
     const u=number(lineVoltage),i=number(lineCurrent),l=number(lineLength),s=number(section);
@@ -72,6 +83,14 @@ export default function PracticalTools(){
         <label htmlFor="du-voltage">Tension (volts, V)</label><input id="du-voltage" className="field" type="number" min="0" step="any" value={voltage} onChange={e=>setVoltage(e.target.value)}/>
         <label htmlFor="du-resistance">Résistance (ohms, Ω)</label><input id="du-resistance" className="field" type="number" min="0.000001" step="any" value={resistance} onChange={e=>setResistance(e.target.value)}/>
         {ohm?<div className="result" aria-live="polite"><strong>Résultats</strong><br/>Courant : {fmt(ohm.current,"A")}<br/>Puissance : {fmt(ohm.power,"W")}<br/><small>Formules : I = U ÷ R ; P = U × I.</small></div>:<p className="form-note" role="alert">Entrez une tension positive ou nulle et une résistance strictement supérieure à zéro.</p>}
+      </article>
+      <article id="resistor-network" className="card">
+        <span className="pill">Électricité · Associations de résistances</span><h3>Résistances en série et en parallèle</h3>
+        <p>Comparez la résistance équivalente de trois résistances identiques dans les deux configurations.</p>
+        <label htmlFor="du-r1">Résistance R1 (Ω)</label><input id="du-r1" className="field" type="number" min="0.001" step="any" value={r1} onChange={e=>setR1(e.target.value)}/>
+        <label htmlFor="du-r2">Résistance R2 (Ω)</label><input id="du-r2" className="field" type="number" min="0.001" step="any" value={r2} onChange={e=>setR2(e.target.value)}/>
+        <label htmlFor="du-r3">Résistance R3 (Ω)</label><input id="du-r3" className="field" type="number" min="0.001" step="any" value={r3} onChange={e=>setR3(e.target.value)}/>
+        {resistorNetwork?<div className="result" aria-live="polite"><strong>Résistances équivalentes</strong><br/>Montage en série : {fmt(resistorNetwork.series,"Ω")}<br/>Montage en parallèle : {fmt(resistorNetwork.parallel,"Ω")}<br/><small>Série : Rₑ = R1 + R2 + R3. Parallèle : 1/Rₑ = 1/R1 + 1/R2 + 1/R3.</small></div>:<p className="form-note" role="alert">Saisissez trois résistances strictement supérieures à zéro.</p>}
       </article>
       <article id="voltage-drop" className="card">
         <span className="pill">Électricité · Chute de tension DC</span><h3>Estimer une chute de tension</h3>
