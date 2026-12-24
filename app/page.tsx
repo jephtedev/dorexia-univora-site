@@ -7,7 +7,7 @@ const offers=[
 ];
 
 export default function Home(){
- return <main className="home-horizontal">
+ return <div className="home-horizontal">
   <nav className="home-dots" aria-label="Navigation des panneaux d’accueil">
    <a href="#accueil" aria-label="Accueil">01</a><a href="#espaces" aria-label="Nos espaces">02</a><a href="#engagement" aria-label="Notre engagement">03</a><a href="#rejoindre" aria-label="Nous rejoindre">04</a>
   </nav>
@@ -19,5 +19,5 @@ export default function Home(){
    <section id="engagement" className="home-slide section section-soft"><div className="container grid-2"><div className="section-heading"><div className="eyebrow">Notre engagement</div><h2>La technologie doit être utile, compréhensible et accessible.</h2><p>Nous privilégions des outils concrets, une information honnête et une progression par étapes. Les services annoncés comme étant en développement ne sont pas présentés comme déjà opérationnels.</p><Link className="btn btn-dark" href="/vision">Lire notre vision</Link></div><div className="card"><div className="eyebrow">DORÉXIAUNIVORA</div><h3>L’innovation ne s’arrête jamais.</h3><p>Une initiative en développement autour de plusieurs axes :</p><ul className="list"><li>Technologie et solutions numériques</li><li>Formation et montée en compétences</li><li>Expérimentation et accompagnement de projets</li><li>Collaboration et impact humain</li></ul></div></div></section>
    <section id="rejoindre" className="home-slide section"><div className="container"><div className="section-heading"><div className="eyebrow">Rejoindre le mouvement</div><h2>Une idée, une question, une collaboration ?</h2><p>Découvrez les espaces en cours de construction et retrouvez les canaux publics actuellement disponibles.</p></div><div className="actions"><Link className="btn btn-dark" href="/contact">Nous contacter</Link><a className="btn btn-light" href="https://www.facebook.com/1416793551519087/" target="_blank" rel="noreferrer">Facebook</a><a className="btn btn-light" href="https://www.youtube.com/channel/UCBzQC4ABkTiA3OsAjPIJXrQ" target="_blank" rel="noreferrer">YouTube</a></div><p className="swipe-hint dark-hint">DORÉXIAUNIVORA — L’avenir se construit ensemble.</p></div></section>
   </div>
- </main>;
+ </div>;
 }
