@@ -13,6 +13,12 @@ export default function PracticalTools(){
   const [tariff,setTariff]=useState("0.20");
   const [ip,setIp]=useState("192.168.1.10");
   const [prefix,setPrefix]=useState("24");
+  const [jsonText,setJsonText]=useState('{"nom":"DORÉXIAUNIVORA","actif":true}');
+  const [jsonResult,setJsonResult]=useState("");
+  const [jsonError,setJsonError]=useState("");
+  const [urlText,setUrlText]=useState("https://exemple.com/recherche?q=réseau informatique");
+  const [urlResult,setUrlResult]=useState("");
+  const [urlError,setUrlError]=useState("");
 
   const ohm=useMemo(()=>{
     const u=number(voltage), r=number(resistance);
@@ -42,6 +48,10 @@ export default function PracticalTools(){
     return {mask:toIp(mask),network:toIp(network),broadcast:toIp(broadcast),first:toIp(first),last:toIp(last),usable};
   },[ip,prefix]);
 
+  const formatJson=()=>{try{setJsonResult(JSON.stringify(JSON.parse(jsonText),null,2));setJsonError("")}catch(error){setJsonResult("");setJsonError(error instanceof Error?error.message:"JSON invalide")}};
+  const encodeUrl=()=>{try{setUrlResult(encodeURIComponent(urlText));setUrlError("")}catch{setUrlResult("");setUrlError("Impossible d’encoder ce texte.")}};
+  const decodeUrl=()=>{try{setUrlResult(decodeURIComponent(urlText));setUrlError("")}catch{setUrlResult("");setUrlError("Encodage URL invalide : vérifiez les caractères % et les séquences.")}};
+
   return <div className="section">
     <div className="section-heading"><div className="eyebrow">Outils pratiques</div><h2>Calculer, comprendre, vérifier</h2><p>Des calculateurs simples pour apprendre et préparer vos travaux. Les résultats sont indicatifs : vérifiez toujours les caractéristiques réelles des équipements et les règles de sécurité.</p></div>
     <div className="tool-grid">
@@ -67,6 +77,22 @@ export default function PracticalTools(){
         <label htmlFor="du-ip">Adresse IPv4</label><input id="du-ip" className="field" inputMode="decimal" value={ip} onChange={e=>setIp(e.target.value)} placeholder="192.168.1.10"/>
         <label htmlFor="du-prefix">Préfixe CIDR (0 à 32)</label><input id="du-prefix" className="field" type="number" min="0" max="32" step="1" value={prefix} onChange={e=>setPrefix(e.target.value)}/>
         {subnet?<div className="result" aria-live="polite"><strong>Résultats IPv4</strong><br/>Masque : {subnet.mask}<br/>Adresse réseau : {subnet.network}<br/>Adresse de diffusion : {subnet.broadcast}<br/>Première adresse utilisable : {subnet.first}<br/>Dernière adresse utilisable : {subnet.last}<br/>Nombre d’adresses utilisables : {subnet.usable.toLocaleString("fr-FR")}<br/><small>Les préfixes /31 et /32 suivent leurs règles particulières.</small></div>:<p className="form-note" role="alert">Adresse invalide : saisissez quatre octets entre 0 et 255 et un préfixe entier de 0 à 32.</p>}
+      </article>
+      <article id="json" className="card">
+        <span className="pill">Développement · JSON</span><h3>Formater et valider du JSON</h3>
+        <p>Collez un objet JSON pour vérifier sa syntaxe et obtenir une version lisible. Le traitement reste dans votre navigateur.</p>
+        <label htmlFor="du-json-input">Contenu JSON</label><textarea id="du-json-input" className="field" rows={7} spellCheck={false} value={jsonText} onChange={e=>{setJsonText(e.target.value);setJsonError("");setJsonResult("")}}/>
+        <button type="button" className="btn btn-dark" onClick={formatJson}>Valider et formater</button>
+        {jsonError?<p className="form-note" role="alert">JSON invalide : {jsonError}</p>:null}
+        {jsonResult?<div className="result" aria-live="polite"><strong>JSON valide et formaté</strong><pre className="tool-output">{jsonResult}</pre><button type="button" className="btn btn-light" onClick={()=>navigator.clipboard?.writeText(jsonResult)}>Copier le résultat</button></div>:null}
+      </article>
+      <article id="url" className="card">
+        <span className="pill">Développement · URL</span><h3>Encoder ou décoder une URL</h3>
+        <p>Convertissez du texte pour l’utiliser dans un paramètre d’URL, ou décodez une valeur encodée.</p>
+        <label htmlFor="du-url-input">Texte ou valeur encodée</label><textarea id="du-url-input" className="field" rows={4} value={urlText} onChange={e=>{setUrlText(e.target.value);setUrlError("");setUrlResult("")}}/>
+        <div className="actions"><button type="button" className="btn btn-dark" onClick={encodeUrl}>Encoder</button><button type="button" className="btn btn-light" onClick={decodeUrl}>Décoder</button></div>
+        {urlError?<p className="form-note" role="alert">{urlError}</p>:null}
+        {urlResult?<div className="result" aria-live="polite"><strong>Résultat</strong><pre className="tool-output">{urlResult}</pre><button type="button" className="btn btn-light" onClick={()=>navigator.clipboard?.writeText(urlResult)}>Copier le résultat</button></div>:null}
       </article>
     </div>
   </div>;
