@@ -11,6 +11,8 @@ export default function PracticalTools(){
   const [hours,setHours]=useState("5");
   const [days,setDays]=useState("30");
   const [tariff,setTariff]=useState("0.20");
+  const [ip,setIp]=useState("192.168.1.10");
+  const [prefix,setPrefix]=useState("24");
 
   const ohm=useMemo(()=>{
     const u=number(voltage), r=number(resistance);
@@ -25,6 +27,20 @@ export default function PracticalTools(){
     const kwh=p*h*d/1000;
     return {daily:p*h/1000,total:kwh,cost:kwh*t};
   },[watts,hours,days,tariff]);
+
+  const subnet=useMemo(()=>{
+    const octets=ip.trim().split(".").map(Number), p=number(prefix);
+    if(octets.length!==4||!octets.every(n=>Number.isInteger(n)&&n>=0&&n<=255)||!Number.isInteger(p)||p<0||p>32)return null;
+    const address=octets.reduce((acc,n)=>((acc<<8)|n)>>>0,0);
+    const mask=p===0?0:(0xffffffff<<(32-p))>>>0;
+    const network=(address&mask)>>>0;
+    const broadcast=(network|(~mask>>>0))>>>0;
+    const toIp=(n:number)=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
+    const usable=p===32?1:p===31?2:Math.max(0,2**(32-p)-2);
+    const first=p>=31?network:network+1;
+    const last=p>=31?broadcast:broadcast-1;
+    return {mask:toIp(mask),network:toIp(network),broadcast:toIp(broadcast),first:toIp(first),last:toIp(last),usable};
+  },[ip,prefix]);
 
   return <div className="section">
     <div className="section-heading"><div className="eyebrow">Outils pratiques</div><h2>Calculer, comprendre, vérifier</h2><p>Des calculateurs simples pour apprendre et préparer vos travaux. Les résultats sont indicatifs : vérifiez toujours les caractéristiques réelles des équipements et les règles de sécurité.</p></div>
@@ -44,6 +60,13 @@ export default function PracticalTools(){
         <label htmlFor="du-days">Nombre de jours</label><input id="du-days" className="field" type="number" min="0" step="1" value={days} onChange={e=>setDays(e.target.value)}/>
         <label htmlFor="du-tariff">Tarif (unité monétaire / kWh)</label><input id="du-tariff" className="field" type="number" min="0" step="any" value={tariff} onChange={e=>setTariff(e.target.value)}/>
         {energy?<div className="result" aria-live="polite"><strong>Estimation</strong><br/>Par jour : {fmt(energy.daily,"kWh")}<br/>Sur la période : {fmt(energy.total,"kWh")}<br/>Coût estimé : {fmt(energy.cost,"")}<br/><small>Énergie = puissance (kW) × durée (h). Le coût réel dépend du tarif appliqué.</small></div>:<p className="form-note" role="alert">Vérifiez les valeurs : elles doivent être positives et la durée quotidienne ne peut dépasser 24 heures.</p>}
+      </article>
+      <article className="card">
+        <span className="pill">Réseaux · IPv4</span><h3>Analyser un sous-réseau</h3>
+        <p>Entrez une adresse IPv4 et son préfixe CIDR pour obtenir les principales informations du sous-réseau.</p>
+        <label htmlFor="du-ip">Adresse IPv4</label><input id="du-ip" className="field" inputMode="decimal" value={ip} onChange={e=>setIp(e.target.value)} placeholder="192.168.1.10"/>
+        <label htmlFor="du-prefix">Préfixe CIDR (0 à 32)</label><input id="du-prefix" className="field" type="number" min="0" max="32" step="1" value={prefix} onChange={e=>setPrefix(e.target.value)}/>
+        {subnet?<div className="result" aria-live="polite"><strong>Résultats IPv4</strong><br/>Masque : {subnet.mask}<br/>Adresse réseau : {subnet.network}<br/>Adresse de diffusion : {subnet.broadcast}<br/>Première adresse utilisable : {subnet.first}<br/>Dernière adresse utilisable : {subnet.last}<br/>Nombre d’adresses utilisables : {subnet.usable.toLocaleString("fr-FR")}<br/><small>Les préfixes /31 et /32 suivent leurs règles particulières.</small></div>:<p className="form-note" role="alert">Adresse invalide : saisissez quatre octets entre 0 et 255 et un préfixe entier de 0 à 32.</p>}
       </article>
     </div>
   </div>;
