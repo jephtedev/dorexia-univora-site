@@ -30,7 +30,7 @@ export default function PracticalTools(){
 
   const subnet=useMemo(()=>{
     const parts=ip.trim().split("."), octets=parts.map(Number), p=number(prefix);
-    if(parts.length!==4||!parts.every(part=>/^\\d{1,3}$/.test(part))||!octets.every(n=>Number.isInteger(n)&&n>=0&&n<=255)||!Number.isInteger(p)||p<0||p>32)return null;
+    if(parts.length!==4||!parts.every(part=>/^\d{1,3}$/.test(part))||!octets.every(n=>Number.isInteger(n)&&n>=0&&n<=255)||!Number.isInteger(p)||p<0||p>32)return null;
     const address=octets.reduce((acc,n)=>((acc<<8)|n)>>>0,0);
     const mask=p===0?0:(0xffffffff<<(32-p))>>>0;
     const network=(address&mask)>>>0;
