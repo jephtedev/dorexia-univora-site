@@ -19,7 +19,8 @@
     "@prisma/client": "7.10.1",
     "@prisma/adapter-pg": "7.10.1",
     "pg": "^8.16.3",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "22.15.30",
