@@ -209,7 +209,7 @@ model QuoteLine {
   taxRate        Decimal  @default(0) @db.Decimal(5, 2)
   lineTotal      Decimal  @db.Decimal(18, 2)
   quote          Quote    @relation(fields: [quoteId, organizationId], references: [id, organizationId], onDelete: Cascade)
-  product        Product? @relation(fields: [productId, organizationId], references: [id, organizationId], onDelete: SetNull)
+  product        Product? @relation(fields: [productId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId, quoteId])
 }
@@ -256,7 +256,7 @@ model InvoiceLine {
   taxRate        Decimal  @default(0) @db.Decimal(5, 2)
   lineTotal      Decimal  @db.Decimal(18, 2)
   invoice        Invoice  @relation(fields: [invoiceId, organizationId], references: [id, organizationId], onDelete: Cascade)
-  product        Product? @relation(fields: [productId, organizationId], references: [id, organizationId], onDelete: SetNull)
+  product        Product? @relation(fields: [productId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId, invoiceId])
 }
@@ -301,7 +301,7 @@ model Expense {
   supplierName   String?
   notes          String?
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  category       ExpenseCategory? @relation(fields: [categoryId, organizationId], references: [id, organizationId], onDelete: SetNull)
+  category       ExpenseCategory? @relation(fields: [categoryId, organizationId], references: [id, organizationId], onDelete: Restrict)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -349,7 +349,7 @@ model AuditLog {
   entityId       String?
   metadata       Json?
   organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user           User?         @relation(fields: [userId], references: [id], onDelete: Restrict)
   createdAt      DateTime      @default(now())
 
   @@index([organizationId, createdAt])
