@@ -203,3 +203,14 @@ Les formulaires affichent les erreurs serveur et un état de traitement. Le jeto
 - Les tests d'intégration, tests de sécurité et tests multi-tenant restent à écrire et exécuter.
 - Les en-têtes IP doivent être fournis/normalisés par le proxy d'hébergement de confiance; ils ne servent jamais à autoriser l'accès.
 - Aucun déploiement, aucune base réelle et aucune fusion vers `main` ne sont autorisés par cette étape.
+
+
+### 11.2 Renforcement et tests de l’authentification
+
+- Les changements de mot de passe et la consommation du jeton de réinitialisation sont désormais réalisés dans une même transaction PostgreSQL.
+- La vérification d’adresse e-mail consomme le jeton et marque l’adresse comme vérifiée dans une seule transaction.
+- Les routes de vérification d’e-mail et de réinitialisation appliquent également une limite par adresse IP, en plus de la limite par jeton.
+- Une suite de tests unitaires couvre la normalisation d’e-mail, la politique de mot de passe, la validation d’inscription et la génération du slug d’organisation.
+- La commande `npm test` est intégrée au workflow CI avant la compilation.
+
+Ces tests sont des tests unitaires ciblés. Ils ne remplacent pas encore les tests d’intégration avec PostgreSQL, les tests de concurrence multi-tenant, ni un audit de sécurité complet.
