@@ -39,7 +39,7 @@ test("registration validation normalizes valid input", () => {
   if (result.ok) {
     assert.deepEqual(result.value, {
       name: "Jephté Manwana",
-      email: "jephté@example.com",
+      email: "jephte@example.com",
       organizationName: "Mon Alimentation",
       password: "KinshasaSecure2026",
     });
