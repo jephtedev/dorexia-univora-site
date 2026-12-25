@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 type AuthMode = "login" | "register" | "forgot" | "reset" | "verify";
@@ -16,6 +17,7 @@ const copy: Record<AuthMode, { title: string; intro: string; button: string }> =
 };
 
 export default function AuthForm({ mode, token = "" }: Props) {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [organizationName, setOrganizationName] = useState("");
   const [email, setEmail] = useState("");
@@ -78,6 +80,7 @@ export default function AuthForm({ mode, token = "" }: Props) {
       setMessage(data.message || "Opération effectuée.");
       const rawToken = data.developmentVerificationToken || data.developmentResetToken || "";
       setDevToken(rawToken);
+      if (mode === "login") router.replace("/business/dashboard");
     } catch {
       setMessage("Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.");
     } finally {
