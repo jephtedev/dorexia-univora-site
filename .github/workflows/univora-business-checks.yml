@@ -27,5 +27,7 @@ jobs:
         run: npm run db:validate
       - name: Generate Prisma client
         run: npm run db:generate
+      - name: Run authentication unit tests
+        run: npm test
       - name: Build application
         run: npm run build
