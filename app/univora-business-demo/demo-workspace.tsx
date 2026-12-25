@@ -124,7 +124,7 @@ export default function DemoWorkspace() {
       <div className={styles.content}>
         <header className={styles.heading}>
           <div><p className={styles.eyebrow}>ESPACE DE GESTION · KINSHASA</p><h1>Bonjour, bienvenue 👋</h1><p className={styles.subheading}>Voici un aperçu de l'activité de votre boutique.</p></div>
-          <div className={styles.dateBox}><span>JOUR DE DÉMONSTRATION</span><strong>Jeu. · 25 décembre 2026</strong></div>
+          <div className={styles.dateBox}><span>JOUR DE DÉMONSTRATION</span><strong>{new Intl.DateTimeFormat("fr-CD", { dateStyle: "full" }).format(new Date())}</strong></div>
         </header>
 
         <div className={styles.notice}><strong>Données fictives :</strong> cet espace sert uniquement à présenter les fonctionnalités. Les modifications restent dans cette session et ne sont pas enregistrées dans une base de données.</div>
