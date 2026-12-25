@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { AuthTokenType } from "@prisma/client";
+import { AuthTokenType } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 
 const DEFAULT_TOKEN_TTL_MS = 30 * 60 * 1000;
