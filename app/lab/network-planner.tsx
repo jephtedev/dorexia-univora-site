@@ -75,7 +75,7 @@ export default function NetworkPlanner(){
     setNextId(value=>value+1);
   };
   const report=useMemo(()=>{
-    if(!("allocations" in result)) return "";
+    if ("error" in result || !result.allocations) return "";
     return [
       "DORÉXIAUNIVORA — PLAN IPv4 / VLAN",
       "Réseau parent : "+result.parent,
@@ -127,7 +127,7 @@ export default function NetworkPlanner(){
           Espace restant après allocation : {result.remaining.toLocaleString("fr-FR")} adresses
         </div>
         <div className="tool-grid">
-          {result.allocations.map(a=><article className="card" key={a.id}>
+          {(result.allocations ?? []).map(a=><article className="card" key={a.id}>
             <span className="pill">VLAN · {a.name}</span>
             <h3>{a.network}/{a.prefix}</h3>
             <p>Masque : <strong>{a.mask}</strong></p>
