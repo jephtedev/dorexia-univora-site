@@ -5,7 +5,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { hashOpaqueToken } from "@/lib/auth/tokens";
-import { createOrganizationSlug, normalizeEmail, validateRegistrationInput } from "@/lib/auth/validation";
+import { createOrganizationSlug, validateRegistrationInput } from "@/lib/auth/validation";
 import { prisma } from "@/lib/db/prisma";
 
 export const runtime = "nodejs";
