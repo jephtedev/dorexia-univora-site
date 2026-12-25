@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { AuthTokenType, MembershipRole } from "@prisma/client";
+import { AuthTokenType, MembershipRole } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth/password";
 import { isSameOriginRequest } from "@/lib/auth/origin";
