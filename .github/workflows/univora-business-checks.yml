@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: error
       - name: Apply schema to disposable CI PostgreSQL
         run: |
-          psql "postgresql://ci:ci@localhost:5432/univora_business" -v ON_ERROR_STOP=1 -f /tmp/univora-business-initial.sql
+          psql "postgresql://ci:ci@localhost:5432/univora_business" -v ON_ERROR_STOP=1 -f prisma/migrations/20261225183000_init/migration.sql
       - name: Verify tenant isolation constraints in PostgreSQL
         run: |
           psql "postgresql://ci:ci@localhost:5432/univora_business" -v ON_ERROR_STOP=1 <<'SQL'
