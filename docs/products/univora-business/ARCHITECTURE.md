@@ -53,7 +53,7 @@ La première version utilise une authentification locale par e-mail et mot de pa
 - Les cookies de session sont HttpOnly et SameSite; Secure est obligatoire en production.
 - Les jetons de vérification d'e-mail et de réinitialisation sont aléatoires, hachés en base, expirables et utilisables une seule fois.
 - Les réponses d'inscription et de réinitialisation ne doivent pas révéler si une adresse e-mail existe déjà.
-- Les tentatives de connexion, d'inscription et de réinitialisation doivent être limitées en débit avant exposition publique.
+- Les tentatives de connexion, d'inscription et de réinitialisation sont limitées en débit avant exposition publique. Les compteurs sont stockés dans PostgreSQL avec une incrémentation atomique, afin de fonctionner sur plusieurs instances. Les clés sont hachées avant stockage; les fenêtres expirées devront être purgées périodiquement.
 - Les sessions peuvent être révoquées; changement de mot de passe et réinitialisation révoquent les sessions existantes.
 - Aucun e-mail réel n'est envoyé tant qu'un fournisseur et ses paramètres n'ont pas été validés. En développement, les liens de test restent locaux et ne sont jamais affichés en production.
 
@@ -81,7 +81,7 @@ Bons de commande et fournisseurs avancés, multi-dépôts et inventaires, notes 
 ## 5. Modèle de données initial
 
 Entités principales :
-- User, AuthSession, AuthToken, Organization, Membership, Invitation
+- User, AuthSession, AuthToken, RateLimitBucket, Organization, Membership, Invitation
 - Customer, Supplier
 - Product, Warehouse, StockMovement
 - Quote, QuoteLine
