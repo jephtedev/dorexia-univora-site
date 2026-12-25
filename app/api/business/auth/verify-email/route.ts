@@ -2,10 +2,17 @@ import { AuthTokenType } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
-import { consumeAuthToken, hashOpaqueToken } from "@/lib/auth/tokens";
+import { hashOpaqueToken } from "@/lib/auth/tokens";
 import { prisma } from "@/lib/db/prisma";
 
 export const runtime = "nodejs";
+
+function clientAddress(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 128);
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded ? forwarded.slice(0, 128) : "unknown";
+}
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
@@ -22,7 +29,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const limit = await consumeRateLimit(`verify-email:${hashOpaqueToken(token)}`, 5, 15 * 60 * 1000);
+    const ipLimit = await consumeRateLimit(`verify-email:ip:${clientAddress(request)}`, 20, 15 * 60 * 1000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json({ message: "Trop de tentatives. Réessayez plus tard." }, {
+        status: 429,
+        headers: { "Retry-After": String(ipLimit.retryAfterSeconds) },
+      });
+    }
+    const limit = await consumeRateLimit(`verify-email:token:${hashOpaqueToken(token)}`, 5, 15 * 60 * 1000);
     if (!limit.allowed) {
       return NextResponse.json({ message: "Trop de tentatives. Réessayez plus tard." }, {
         status: 429,
@@ -30,16 +44,40 @@ export async function POST(request: Request) {
       });
     }
 
-    const userId = await consumeAuthToken(token, AuthTokenType.EMAIL_VERIFICATION);
-    if (!userId) {
+    const verifiedAt = new Date();
+    const verified = await prisma.$transaction(async (tx) => {
+      const record = await tx.authToken.findUnique({
+        where: { tokenHash: hashOpaqueToken(token) },
+        select: { id: true, userId: true, type: true, expiresAt: true, consumedAt: true },
+      });
+      if (
+        !record ||
+        record.type !== AuthTokenType.EMAIL_VERIFICATION ||
+        record.consumedAt ||
+        record.expiresAt <= verifiedAt
+      ) return false;
+
+      const claim = await tx.authToken.updateMany({
+        where: {
+          id: record.id,
+          type: AuthTokenType.EMAIL_VERIFICATION,
+          consumedAt: null,
+          expiresAt: { gt: verifiedAt },
+        },
+        data: { consumedAt: verifiedAt },
+      });
+      if (claim.count !== 1) return false;
+
+      await tx.user.update({
+        where: { id: record.userId },
+        data: { emailVerified: verifiedAt },
+        select: { id: true },
+      });
+      return true;
+    });
+    if (!verified) {
       return NextResponse.json({ message: "Lien de vérification invalide ou expiré." }, { status: 400 });
     }
-
-    await prisma.user.update({
-      where: { id: userId },
-      data: { emailVerified: new Date() },
-      select: { id: true },
-    });
 
     return NextResponse.json({ message: "Adresse e-mail vérifiée. Vous pouvez maintenant vous connecter." });
   } catch {
