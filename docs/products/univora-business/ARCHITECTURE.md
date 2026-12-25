@@ -214,3 +214,5 @@ Les formulaires affichent les erreurs serveur et un état de traitement. Le jeto
 - La commande `npm test` est intégrée au workflow CI avant la compilation.
 
 Ces tests sont des tests unitaires ciblés. Ils ne remplacent pas encore les tests d’intégration avec PostgreSQL, les tests de concurrence multi-tenant, ni un audit de sécurité complet.
+
+- Le workflow CI produit aussi un résumé de `npm audit`. Les alertes de dépendances doivent être examinées et corrigées avant toute exposition publique; aucune mise à jour majeure automatique n’est appliquée.
