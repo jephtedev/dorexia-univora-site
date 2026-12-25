@@ -20,7 +20,7 @@ Démarrer par un monolithe modulaire plutôt que des microservices : coûts d'ex
 - API et logique métier : Route Handlers et services serveur Next.js, validation typée.
 - Base de données : PostgreSQL.
 - Accès aux données : Prisma ORM et migrations versionnées.
-- Authentification : sessions sécurisées; fournisseur et parcours d'inscription à arrêter avant activation.
+- Authentification : e-mail + mot de passe, sessions opaques stockées côté serveur, cookies HttpOnly/SameSite/Secure en production, vérification d'e-mail et réinitialisation par jetons à usage unique.
 - Fichiers : stockage objet compatible S3 pour les documents lorsque cette brique sera activée.
 - Déploiement : prévisualisations isolées; aucune base de production ni déploiement public sans validation explicite.
 - Tests : tests unitaires métier, intégration PostgreSQL et parcours navigateur.
@@ -44,6 +44,21 @@ Règles obligatoires :
 - Journaliser les opérations sensibles.
 - Utiliser des décimaux pour les montants, jamais des nombres flottants; enregistrer la devise explicitement.
 
+## 3.1 Authentification et cycle de vie des accès
+
+La première version utilise une authentification locale par e-mail et mot de passe. Google pourra être ajouté ultérieurement sans remplacer le modèle d'organisation et d'autorisations.
+
+- Le mot de passe est stocké uniquement sous forme de hachage fort (jamais en clair).
+- Les sessions utilisent des jetons aléatoires opaques; seule leur empreinte SHA-256 est conservée en base.
+- Les cookies de session sont HttpOnly et SameSite; Secure est obligatoire en production.
+- Les jetons de vérification d'e-mail et de réinitialisation sont aléatoires, hachés en base, expirables et utilisables une seule fois.
+- Les réponses d'inscription et de réinitialisation ne doivent pas révéler si une adresse e-mail existe déjà.
+- Les tentatives de connexion, d'inscription et de réinitialisation doivent être limitées en débit avant exposition publique.
+- Les sessions peuvent être révoquées; changement de mot de passe et réinitialisation révoquent les sessions existantes.
+- Aucun e-mail réel n'est envoyé tant qu'un fournisseur et ses paramètres n'ont pas été validés. En développement, les liens de test restent locaux et ne sont jamais affichés en production.
+
+La création du compte et de l'organisation propriétaire doit être atomique. Chaque requête métier vérifie la session, l'appartenance à l'organisation et la permission côté serveur.
+
 ## 4. Modules fonctionnels
 
 ### MVP — première version réellement exploitable
@@ -66,7 +81,7 @@ Bons de commande et fournisseurs avancés, multi-dépôts et inventaires, notes 
 ## 5. Modèle de données initial
 
 Entités principales :
-- User, Organization, Membership, Invitation
+- User, AuthSession, AuthToken, Organization, Membership, Invitation
 - Customer, Supplier
 - Product, Warehouse, StockMovement
 - Quote, QuoteLine
