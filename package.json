@@ -8,7 +8,8 @@
     "start": "next start",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "prisma migrate dev",
+    "test": "tsx --test tests/auth/*.test.ts"
   },
   "dependencies": {
     "next": "15.5.9",
@@ -21,6 +22,7 @@
     "@types/react": "19.1.8",
     "@types/react-dom": "19.1.7",
     "typescript": "5.8.3",
-    "prisma": "^6.19.0"
+    "prisma": "^6.19.0",
+    "tsx": "^4.20.6"
   }
 }
