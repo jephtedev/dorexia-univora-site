@@ -28,3 +28,9 @@
 .business-auth-token-note{padding:12px;background:#f1f5f9;border-radius:9px;color:#475569;font-size:13px}
 .business-auth-footnote{max-width:510px;text-align:center;color:#68778a;font-size:11px;margin:16px 0 0}
 @media(max-width:560px){.business-auth-wrap{padding:35px 15px 25px}.business-auth-card{border-radius:15px}}
+
+.business-dashboard{min-height:65vh;background:#f6f8fb}
+.business-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:26px}
+.business-dashboard-head h1{font-size:clamp(30px,4vw,44px);line-height:1.15;color:#071a35;margin:12px 0 5px}
+.business-dashboard .section-heading h2{font-size:30px}
+@media(max-width:600px){.business-dashboard-head{align-items:flex-start;flex-direction:column}}
