@@ -1,5 +1,5 @@
 import "server-only";
-import { MembershipRole, Prisma } from "@prisma/client";
+import { MembershipRole, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 
 export class BusinessAccessError extends Error {
