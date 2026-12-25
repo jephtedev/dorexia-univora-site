@@ -35,7 +35,7 @@ jobs:
         run: npm run db:validate
       - name: Generate initial PostgreSQL schema SQL (no database connection)
         run: |
-          npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > /tmp/univora-business-initial.sql
+          npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > /tmp/univora-business-initial.sql
           test -s /tmp/univora-business-initial.sql
           grep -q 'CREATE TABLE' /tmp/univora-business-initial.sql
       - name: Upload generated initial schema SQL for review
