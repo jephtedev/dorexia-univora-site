@@ -62,14 +62,14 @@ jobs:
         run: npx prisma migrate deploy
       - name: Verify Prisma migration registry
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          psql "postgresql://ci:ci@localhost:5432/univora_business" -v ON_ERROR_STOP=1 <<'SQL'
           SELECT migration_name, finished_at, rolled_back_at
           FROM "_prisma_migrations"
           WHERE migration_name = '20261225183000_init'
             AND finished_at IS NOT NULL
             AND rolled_back_at IS NULL;
           SQL
-          count="$(psql "$DATABASE_URL" -tA -c "SELECT COUNT(*) FROM \"_prisma_migrations\" WHERE migration_name = '20261225183000_init' AND finished_at IS NOT NULL AND rolled_back_at IS NULL")"
+          count="$(psql "postgresql://ci:ci@localhost:5432/univora_business" -tA -c "SELECT COUNT(*) FROM \"_prisma_migrations\" WHERE migration_name = '20261225183000_init' AND finished_at IS NOT NULL AND rolled_back_at IS NULL")"
           test "$count" = "1"
       - name: Verify tenant isolation constraints in PostgreSQL
         run: |
