@@ -23,6 +23,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Summarize dependency security audit
+        run: |
+          npm audit --json > /tmp/univora-npm-audit.json || true
+          node -e 'const a=require("/tmp/univora-npm-audit.json"); console.log(JSON.stringify({vulnerabilities:a.metadata?.vulnerabilities, packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))}, null, 2))'
       - name: Validate Prisma schema
         run: npm run db:validate
       - name: Generate Prisma client
