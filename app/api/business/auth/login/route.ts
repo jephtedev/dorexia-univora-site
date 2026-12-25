@@ -1,0 +1,74 @@
+import { NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/auth/origin";
+import { verifyPassword } from "@/lib/auth/password";
+import { consumeRateLimit } from "@/lib/auth/rate-limit";
+import { createSession } from "@/lib/auth/session";
+import { normalizeEmail } from "@/lib/auth/validation";
+import { prisma } from "@/lib/db/prisma";
+
+export const runtime = "nodejs";
+
+const INVALID_CREDENTIALS = { message: "Adresse e-mail ou mot de passe incorrect." };
+
+function clientAddress(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 128);
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded ? forwarded.slice(0, 128) : "unknown";
+}
+
+export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ message: "Requête non autorisée." }, { status: 403 });
+  }
+
+  try {
+    const address = clientAddress(request);
+    const ipLimit = await consumeRateLimit(`login:ip:${address}`, 20, 15 * 60 * 1000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json({ message: "Trop de tentatives. Réessayez plus tard." }, {
+        status: 429,
+        headers: { "Retry-After": String(ipLimit.retryAfterSeconds) },
+      });
+    }
+
+    const raw = await request.json().catch(() => null);
+    const data = raw && typeof raw === "object" && !Array.isArray(raw)
+      ? raw as Record<string, unknown>
+      : {};
+    const email = normalizeEmail(data.email);
+    const password = typeof data.password === "string" && data.password.length <= 128
+      ? data.password
+      : "";
+
+    if (!email || !password) {
+      return NextResponse.json(INVALID_CREDENTIALS, { status: 401 });
+    }
+
+    const emailLimit = await consumeRateLimit(`login:email:${email}`, 8, 15 * 60 * 1000);
+    if (!emailLimit.allowed) {
+      return NextResponse.json({ message: "Trop de tentatives. Réessayez plus tard." }, {
+        status: 429,
+        headers: { "Retry-After": String(emailLimit.retryAfterSeconds) },
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, passwordHash: true, emailVerified: true },
+    });
+
+    const passwordMatches = user?.passwordHash
+      ? await verifyPassword(password, user.passwordHash)
+      : false;
+
+    if (!user || !passwordMatches || !user.emailVerified) {
+      return NextResponse.json(INVALID_CREDENTIALS, { status: 401 });
+    }
+
+    await createSession(user.id);
+    return NextResponse.json({ message: "Connexion réussie." });
+  } catch {
+    return NextResponse.json({ message: "Service temporairement indisponible." }, { status: 503 });
+  }
+}
