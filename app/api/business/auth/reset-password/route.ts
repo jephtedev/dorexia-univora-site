@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import { hashPassword, validatePassword } from "@/lib/auth/password";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
-import { consumeAuthToken, hashOpaqueToken } from "@/lib/auth/tokens";
+import { hashOpaqueToken } from "@/lib/auth/tokens";
 import { prisma } from "@/lib/db/prisma";
 
 export const runtime = "nodejs";
@@ -36,17 +36,42 @@ export async function POST(request: Request) {
       });
     }
 
-    const userId = await consumeAuthToken(token, AuthTokenType.PASSWORD_RESET);
-    if (!userId) return NextResponse.json({ message: "Lien invalide ou expiré." }, { status: 400 });
-
     const passwordHash = await hashPassword(password);
-    await prisma.$transaction([
-      prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
-      prisma.authSession.updateMany({
-        where: { userId, revokedAt: null },
-        data: { revokedAt: new Date() },
-      }),
-    ]);
+    const resetAt = new Date();
+    const consumed = await prisma.$transaction(async (tx) => {
+      const record = await tx.authToken.findUnique({
+        where: { tokenHash: hashOpaqueToken(token) },
+        select: { id: true, userId: true, type: true, expiresAt: true, consumedAt: true },
+      });
+      if (
+        !record ||
+        record.type !== AuthTokenType.PASSWORD_RESET ||
+        record.consumedAt ||
+        record.expiresAt <= resetAt
+      ) return false;
+
+      const claim = await tx.authToken.updateMany({
+        where: {
+          id: record.id,
+          type: AuthTokenType.PASSWORD_RESET,
+          consumedAt: null,
+          expiresAt: { gt: resetAt },
+        },
+        data: { consumedAt: resetAt },
+      });
+      if (claim.count !== 1) return false;
+
+      await tx.user.update({ where: { id: record.userId }, data: { passwordHash } });
+      await tx.authSession.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: resetAt },
+      });
+      return true;
+    });
+
+    if (!consumed) {
+      return NextResponse.json({ message: "Lien invalide ou expiré." }, { status: 400 });
+    }
 
     return NextResponse.json({ message: "Mot de passe modifié. Reconnectez-vous." });
   } catch {
