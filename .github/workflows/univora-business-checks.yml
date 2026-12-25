@@ -12,6 +12,20 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: univora_business
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d univora_business"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/univora_business?schema=public
     steps:
@@ -44,6 +58,43 @@ jobs:
           name: univora-business-initial-schema-sql
           path: /tmp/univora-business-initial.sql
           if-no-files-found: error
+      - name: Apply schema to disposable CI PostgreSQL
+        run: |
+          psql "postgresql://ci:ci@localhost:5432/univora_business" -v ON_ERROR_STOP=1 -f /tmp/univora-business-initial.sql
+      - name: Verify tenant isolation constraints in PostgreSQL
+        run: |
+          psql "postgresql://ci:ci@localhost:5432/univora_business" -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          INSERT INTO "Organization" ("id", "name", "slug", "updatedAt")
+          VALUES ('org-test-a', 'Test A', 'test-a', NOW()),
+                 ('org-test-b', 'Test B', 'test-b', NOW());
+          INSERT INTO "Customer" ("id", "organizationId", "name", "updatedAt")
+          VALUES ('customer-test-a', 'org-test-a', 'Client A', NOW());
+          INSERT INTO "Quote" (
+            "id", "organizationId", "customerId", "number", "currency",
+            "subtotal", "total", "updatedAt"
+          ) VALUES (
+            'quote-test-a', 'org-test-a', 'customer-test-a', 'A-001', 'USD',
+            100, 100, NOW()
+          );
+          DO $$
+          BEGIN
+            BEGIN
+              INSERT INTO "Quote" (
+                "id", "organizationId", "customerId", "number", "currency",
+                "subtotal", "total", "updatedAt"
+              ) VALUES (
+                'quote-test-b', 'org-test-b', 'customer-test-a', 'B-001', 'USD',
+                100, 100, NOW()
+              );
+              RAISE EXCEPTION 'Tenant isolation failed: cross-organization customer reference was accepted';
+            EXCEPTION
+              WHEN foreign_key_violation THEN
+                RAISE NOTICE 'PASS: cross-organization customer reference rejected';
+            END;
+          END $$;
+          ROLLBACK;
+          SQL
       - name: Generate Prisma client
         run: npm run db:generate
       - name: Run authentication unit tests
