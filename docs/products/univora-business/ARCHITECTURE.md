@@ -185,6 +185,18 @@ Les routes API suivantes sont en cours d'implémentation sur la branche de fonda
 
 Les routes modifiant l'état exigent un en-tête Origin de même origine et appliquent des limites de tentatives persistées dans PostgreSQL. Les réponses d'inscription et de réinitialisation évitent de révéler si une adresse e-mail existe. Les jetons bruts ne sont jamais stockés en base; en environnement de développement uniquement, les routes peuvent exposer un jeton de test pour permettre une vérification manuelle.
 
+
+### 11.1 Interface d’accès et espace protégé
+
+Les pages d’interface suivantes sont maintenant présentes sur la branche de fondation :
+- `/business` : présentation du produit et accès aux parcours.
+- `/business/register`, `/business/login` : formulaires reliés aux routes API.
+- `/business/verify-email`, `/business/forgot-password`, `/business/reset-password` : vérification et récupération d’accès.
+- `/business/dashboard` : point d’entrée protégé qui relit la session côté serveur et affiche les organisations et rôles associés au compte.
+- Déconnexion via la route API existante; redirection vers la page de connexion après succès.
+
+Les formulaires affichent les erreurs serveur et un état de traitement. Le jeton de test n’est proposé que lorsque l’API tourne en mode développement. La connexion ouvre une session puis redirige vers l’espace protégé; les modules métier ne sont pas encore opérationnels.
+
 **Limites avant toute utilisation réelle :**
 - Aucun fournisseur d'e-mail n'est connecté. Aucun e-mail de vérification ou de réinitialisation n'est envoyé; les flux ne sont donc pas prêts pour un lancement public.
 - Le schéma Prisma contient les modèles de sessions, jetons et limitation de débit, mais aucune migration n'a encore été appliquée à une base. Les routes nécessitent une base de développement migrée pour fonctionner.
