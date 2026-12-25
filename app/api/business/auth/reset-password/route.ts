@@ -1,4 +1,4 @@
-import { AuthTokenType } from "@prisma/client";
+import { AuthTokenType } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import { hashPassword, validatePassword } from "@/lib/auth/password";
