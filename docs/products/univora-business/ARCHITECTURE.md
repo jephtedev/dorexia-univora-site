@@ -174,3 +174,20 @@ Chaque entité métier porte un organizationId. Les documents conservent un inst
 Aucun paiement en ligne, service bancaire, fiscalité certifiée, envoi WhatsApp/e-mail, génération IA, synchronisation cloud externe ou application mobile native n'est annoncé comme disponible avant que l'intégration soit construite, testée et activée.
 
 Ce document n'autorise aucun déploiement en production, achat de service, abonnement ou dépense.
+
+## 11. État de la fondation d'authentification
+
+Les routes API suivantes sont en cours d'implémentation sur la branche de fondation :
+- `POST /api/business/auth/register` : création atomique du compte, de l'organisation et du rôle OWNER; mot de passe haché; jeton de vérification à usage unique.
+- `POST /api/business/auth/verify-email` : vérification par jeton à usage unique et durée limitée.
+- `POST /api/business/auth/login` et `POST /api/business/auth/logout` : connexion e-mail/mot de passe et révocation de session.
+- `POST /api/business/auth/request-password-reset` et `POST /api/business/auth/reset-password` : demande générique et réinitialisation à jeton unique; les sessions actives sont révoquées après changement du mot de passe.
+
+Les routes modifiant l'état exigent un en-tête Origin de même origine et appliquent des limites de tentatives persistées dans PostgreSQL. Les réponses d'inscription et de réinitialisation évitent de révéler si une adresse e-mail existe. Les jetons bruts ne sont jamais stockés en base; en environnement de développement uniquement, les routes peuvent exposer un jeton de test pour permettre une vérification manuelle.
+
+**Limites avant toute utilisation réelle :**
+- Aucun fournisseur d'e-mail n'est connecté. Aucun e-mail de vérification ou de réinitialisation n'est envoyé; les flux ne sont donc pas prêts pour un lancement public.
+- Le schéma Prisma contient les modèles de sessions, jetons et limitation de débit, mais aucune migration n'a encore été appliquée à une base. Les routes nécessitent une base de développement migrée pour fonctionner.
+- Les tests d'intégration, tests de sécurité et tests multi-tenant restent à écrire et exécuter.
+- Les en-têtes IP doivent être fournis/normalisés par le proxy d'hébergement de confiance; ils ne servent jamais à autoriser l'accès.
+- Aucun déploiement, aucune base réelle et aucune fusion vers `main` ne sont autorisés par cette étape.
