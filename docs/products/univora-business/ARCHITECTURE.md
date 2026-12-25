@@ -220,3 +220,5 @@ Ces tests sont des tests unitaires ciblés. Ils ne remplacent pas encore les tes
 ### 11.3 Mise à jour des dépendances de sécurité
 
 L'audit npm du 25 décembre 2026 a identifié une vulnérabilité critique dans Next.js 15.5.9 et plusieurs alertes élevées dans l'arbre de dépendances Prisma 6.19.3. La branche de fondation est en cours de mise à niveau vers Next.js 15.5.31 et Prisma ORM 7.10.1 avec l'adaptateur PostgreSQL. Prisma 6 n'étant plus maintenu, cette mise à niveau comprend des changements de configuration, de génération du client et de connexion; elle doit réussir les validations Prisma, les tests et le build avant d'être considérée comme stabilisée.
+
+Les versions transitoires suivantes sont explicitement forcées vers leurs versions corrigées dans `package.json` : `effect@3.22.1`, `mysql2@3.25.0` et `postcss@8.5.23`. Ces correctifs répondent aux avis GHSA-7589-6fvf-x4pw, GHSA-f763-mv98-7rv9 et GHSA-fxqj-rqcc-2cmp. Le workflow doit confirmer que ces remplacements restent compatibles avec Prisma, Next.js, les tests et la compilation.
