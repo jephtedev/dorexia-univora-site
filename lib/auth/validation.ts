@@ -43,10 +43,11 @@ export function validateRegistrationInput(input: unknown): ValidationResult<Regi
   if (!organizationName) {
     return { ok: false, message: "Le nom de l’entreprise doit contenir entre 2 et 120 caractères." };
   }
-  if (!validatePassword(password)) {
+  const passwordError = validatePassword(password);
+  if (passwordError) {
     return {
       ok: false,
-      message: "Le mot de passe doit contenir 12 à 128 caractères, avec une minuscule, une majuscule et un chiffre.",
+      message: passwordError,
     };
   }
 
