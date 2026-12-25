@@ -1,1 +1,26 @@
-{"name":"dorexia-univora-site","version":"1.0.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"next":"15.5.9","react":"19.1.1","react-dom":"19.1.1"},"devDependencies":{"@types/node":"22.15.30","@types/react":"19.1.8","@types/react-dom":"19.1.7","typescript":"5.8.3"}}
+{
+  "name": "dorexia-univora-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev"
+  },
+  "dependencies": {
+    "next": "15.5.9",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "@prisma/client": "^6.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.7",
+    "typescript": "5.8.3",
+    "prisma": "^6.19.0"
+  }
+}
