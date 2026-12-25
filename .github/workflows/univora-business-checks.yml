@@ -33,6 +33,17 @@ jobs:
           node -e 'const a=require("/tmp/univora-production-audit.json"); console.log(JSON.stringify({productionVulnerabilities:a.metadata?.vulnerabilities, packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))}, null, 2))'
       - name: Validate Prisma schema
         run: npm run db:validate
+      - name: Generate initial PostgreSQL schema SQL (no database connection)
+        run: |
+          npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > /tmp/univora-business-initial.sql
+          test -s /tmp/univora-business-initial.sql
+          grep -q 'CREATE TABLE' /tmp/univora-business-initial.sql
+      - name: Upload generated initial schema SQL for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: univora-business-initial-schema-sql
+          path: /tmp/univora-business-initial.sql
+          if-no-files-found: error
       - name: Generate Prisma client
         run: npm run db:generate
       - name: Run authentication unit tests
