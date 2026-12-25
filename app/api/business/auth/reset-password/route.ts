@@ -8,6 +8,13 @@ import { prisma } from "@/lib/db/prisma";
 
 export const runtime = "nodejs";
 
+function clientAddress(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 128);
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded ? forwarded.slice(0, 128) : "unknown";
+}
+
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ message: "Requête non autorisée." }, { status: 403 });
@@ -28,7 +35,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    const limit = await consumeRateLimit(`reset-password:${hashOpaqueToken(token)}`, 5, 15 * 60 * 1000);
+    const ipLimit = await consumeRateLimit(`reset-password:ip:${clientAddress(request)}`, 20, 15 * 60 * 1000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json({ message: "Trop de tentatives. Réessayez plus tard." }, {
+        status: 429,
+        headers: { "Retry-After": String(ipLimit.retryAfterSeconds) },
+      });
+    }
+
+    const limit = await consumeRateLimit(`reset-password:token:${hashOpaqueToken(token)}`, 5, 15 * 60 * 1000);
     if (!limit.allowed) {
       return NextResponse.json({ message: "Trop de tentatives. Réessayez plus tard." }, {
         status: 429,
