@@ -29,10 +29,10 @@ type Expense = {
 };
 
 const initialProducts: Product[] = [
-  { id: 1, name: "Riz parfumé 25 kg", category: "Céréales", price: 32, currency: "USD", stock: 12, unit: "sac" },
+  { id: 1, name: "Riz parfumé 25 kg", category: "Céréales", price: 32, currency: "USD", stock: 11, unit: "sac" },
   { id: 2, name: "Huile végétale 5 L", category: "Huiles", price: 12.5, currency: "USD", stock: 18, unit: "bidon" },
-  { id: 3, name: "Sucre 1 kg", category: "Épicerie", price: 2.5, currency: "USD", stock: 30, unit: "paquet" },
-  { id: 4, name: "Eau 1,5 L", category: "Boissons", price: 2800, currency: "CDF", stock: 48, unit: "bouteille" },
+  { id: 3, name: "Sucre 1 kg", category: "Épicerie", price: 2.5, currency: "USD", stock: 28, unit: "paquet" },
+  { id: 4, name: "Eau 1,5 L", category: "Boissons", price: 2800, currency: "CDF", stock: 45, unit: "bouteille" },
   { id: 5, name: "Boisson gazeuse", category: "Boissons", price: 1800, currency: "CDF", stock: 36, unit: "bouteille" },
   { id: 6, name: "Farine de maïs 5 kg", category: "Céréales", price: 7.5, currency: "USD", stock: 9, unit: "sac" },
 ];
