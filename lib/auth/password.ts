@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { validatePassword } from "@/lib/auth/password-policy";
 
 const KEY_LENGTH = 64;
 const COST = 1 << 15;
@@ -36,14 +37,7 @@ function deriveKey(
   });
 }
 
-export function validatePassword(password: string): string | null {
-  if (password.length < 12) return "Le mot de passe doit contenir au moins 12 caractères.";
-  if (password.length > 128) return "Le mot de passe est trop long.";
-  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-    return "Utilisez au moins une minuscule, une majuscule et un chiffre.";
-  }
-  return null;
-}
+export { validatePassword } from "@/lib/auth/password-policy";
 
 export async function hashPassword(password: string): Promise<string> {
   const validationError = validatePassword(password);
