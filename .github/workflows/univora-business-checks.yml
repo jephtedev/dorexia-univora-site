@@ -1,0 +1,32 @@
+name: UNIVORA BUSINESS foundation checks
+
+on:
+  pull_request:
+    branches:
+      - preparation-site
+      - main
+  push:
+    branches:
+      - feature/univora-business-foundation
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/univora_business?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Validate Prisma schema
+        run: npm run db:validate
+      - name: Generate Prisma client
+        run: npm run db:generate
+      - name: Build application
+        run: npm run build
