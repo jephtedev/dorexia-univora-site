@@ -15,11 +15,11 @@ Le lancement sera RDC-first, avec prise en charge d'au moins USD et CDF, paramè
 
 Démarrer par un monolithe modulaire plutôt que des microservices : coûts d'exploitation réduits, développement plus simple et séparation claire des domaines métier.
 
-- Interface : Next.js 15, React 19, TypeScript, responsive.
+- Interface : Next.js 15.5 (correctif de sécurité 15.5.31), React 19, TypeScript, responsive.
 - Style : identité DORÉXIAUNIVORA, bleu nuit et or, avec contrastes accessibles.
 - API et logique métier : Route Handlers et services serveur Next.js, validation typée.
 - Base de données : PostgreSQL.
-- Accès aux données : Prisma ORM et migrations versionnées.
+- Accès aux données : Prisma ORM 7.10.1, adaptateur PostgreSQL `@prisma/adapter-pg` et migrations versionnées; client généré dans `generated/prisma`.
 - Authentification : e-mail + mot de passe, sessions opaques stockées côté serveur, cookies HttpOnly/SameSite/Secure en production, vérification d'e-mail et réinitialisation par jetons à usage unique.
 - Fichiers : stockage objet compatible S3 pour les documents lorsque cette brique sera activée.
 - Déploiement : prévisualisations isolées; aucune base de production ni déploiement public sans validation explicite.
@@ -216,3 +216,7 @@ Les formulaires affichent les erreurs serveur et un état de traitement. Le jeto
 Ces tests sont des tests unitaires ciblés. Ils ne remplacent pas encore les tests d’intégration avec PostgreSQL, les tests de concurrence multi-tenant, ni un audit de sécurité complet.
 
 - Le workflow CI produit aussi un résumé de `npm audit`. Les alertes de dépendances doivent être examinées et corrigées avant toute exposition publique; aucune mise à jour majeure automatique n’est appliquée.
+
+### 11.3 Mise à jour des dépendances de sécurité
+
+L'audit npm du 25 décembre 2026 a identifié une vulnérabilité critique dans Next.js 15.5.9 et plusieurs alertes élevées dans l'arbre de dépendances Prisma 6.19.3. La branche de fondation est en cours de mise à niveau vers Next.js 15.5.31 et Prisma ORM 7.10.1 avec l'adaptateur PostgreSQL. Prisma 6 n'étant plus maintenu, cette mise à niveau comprend des changements de configuration, de génération du client et de connexion; elle doit réussir les validations Prisma, les tests et le build avant d'être considérée comme stabilisée.
