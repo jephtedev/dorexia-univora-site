@@ -1,4 +1,4 @@
-import { validatePassword } from "@/lib/auth/password";
+import { validatePassword } from "@/lib/auth/password-policy";
 
 export type RegistrationInput = {
   name: string;
