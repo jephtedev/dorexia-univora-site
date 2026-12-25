@@ -107,6 +107,8 @@ jobs:
           SQL
       - name: Generate Prisma client
         run: npm run db:generate
+      - name: Run PostgreSQL authentication integration tests
+        run: NODE_OPTIONS=--conditions=react-server npm run test:integration
       - name: Run authentication unit tests
         run: npm test
       - name: Build application
