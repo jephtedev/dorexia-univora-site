@@ -1,5 +1,3 @@
-import "server-only";
-
 export type JsonBodyResult =
   | { ok: true; value: unknown }
   | { ok: false; reason: "too_large" | "invalid_json" };
