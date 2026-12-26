@@ -1,6 +1,7 @@
 import { AuthTokenType } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/auth/origin";
+import { readJsonBody } from "@/lib/auth/request-body";
 import { hashPassword, validatePassword } from "@/lib/auth/password";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { hashOpaqueToken } from "@/lib/auth/tokens";
@@ -20,7 +21,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Requête non autorisée." }, { status: 403 });
   }
 
-  const raw = await request.json().catch(() => null);
+  const parsed = await readJsonBody(request);
+    if (!parsed.ok) return NextResponse.json({ message: parsed.reason === "too_large" ? "Corps de requête trop volumineux." : "Corps JSON invalide." }, { status: parsed.reason === "too_large" ? 413 : 400 });
+    const raw = parsed.value;
   const data = raw && typeof raw === "object" && !Array.isArray(raw)
     ? raw as Record<string, unknown>
     : {};
