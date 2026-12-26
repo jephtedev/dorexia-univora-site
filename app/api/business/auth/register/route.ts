@@ -3,6 +3,7 @@ import { AuthTokenType, MembershipRole } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth/password";
 import { isSameOriginRequest } from "@/lib/auth/origin";
+import { readJsonBody } from "@/lib/auth/request-body";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { hashOpaqueToken } from "@/lib/auth/tokens";
 import { createOrganizationSlug, validateRegistrationInput } from "@/lib/auth/validation";
@@ -37,7 +38,9 @@ export async function POST(request: Request) {
       });
     }
 
-    const raw = await request.json().catch(() => null);
+    const parsed = await readJsonBody(request);
+    if (!parsed.ok) return NextResponse.json({ message: parsed.reason === "too_large" ? "Corps de requête trop volumineux." : "Corps JSON invalide." }, { status: parsed.reason === "too_large" ? 413 : 400 });
+    const raw = parsed.value;
     const validation = validateRegistrationInput(raw);
     if (!validation.ok) {
       return NextResponse.json({ message: validation.message }, { status: 400 });
