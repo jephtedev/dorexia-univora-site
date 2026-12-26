@@ -10,6 +10,7 @@ import {
 } from "../../lib/auth/tokens";
 import { consumeRateLimit } from "../../lib/auth/rate-limit";
 import { revokeAllUserSessions } from "../../lib/auth/session";
+import { isSameOriginRequest } from "../../lib/auth/origin";
 
 const enabled = process.env.CI === "true" && Boolean(process.env.DATABASE_URL);
 const suffix = randomUUID();
@@ -102,4 +103,33 @@ test("session revocation invalidates every active session for a user", {
   });
   assert.equal(sessions.length, 2);
   assert.ok(sessions.every((session) => session.revokedAt instanceof Date));
+});
+
+
+test("state-changing auth requests require an exact same origin", async () => {
+  const allowed = new Request("https://business.example/api/auth", {
+    method: "POST",
+    headers: { origin: "https://business.example" },
+  });
+  const crossOrigin = new Request("https://business.example/api/auth", {
+    method: "POST",
+    headers: { origin: "https://attacker.example" },
+  });
+  const missingOrigin = new Request("https://business.example/api/auth", {
+    method: "POST",
+  });
+  const opaqueOrigin = new Request("https://business.example/api/auth", {
+    method: "POST",
+    headers: { origin: "null" },
+  });
+  const malformedOrigin = new Request("https://business.example/api/auth", {
+    method: "POST",
+    headers: { origin: "not-a-valid-origin" },
+  });
+
+  assert.equal(isSameOriginRequest(allowed), true);
+  assert.equal(isSameOriginRequest(crossOrigin), false);
+  assert.equal(isSameOriginRequest(missingOrigin), false);
+  assert.equal(isSameOriginRequest(opaqueOrigin), false);
+  assert.equal(isSameOriginRequest(malformedOrigin), false);
 });
