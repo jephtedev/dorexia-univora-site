@@ -30,6 +30,7 @@ test("readJsonBody rejects oversized streamed bodies without content length", as
         controller.close();
       },
     }),
+    duplex: "half",
     // Deliberately omit Content-Length to exercise the streaming bound.
   });
   assert.deepEqual(await readJsonBody(request, 16), { ok: false, reason: "too_large" });
