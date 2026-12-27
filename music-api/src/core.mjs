@@ -35,7 +35,7 @@ export function validateMusicBrief(input) {
   const mood = input.mood;
   const language = input.language;
   const vocalStyle = input.vocalStyle;
-  if (!ALLOWED.genre.has(genre) || !ALLOWED.mood.has(mood) || !ALLOWED.language.has(language) || !ALLOWED.vocalStyle.has(vocalStyle)) {
+  if (!ALLOWED.genre.has(genre) || !ALLOWED.mood.has(mood) || !ALLOWED.language.has(language) || (mode === "song" && !ALLOWED.vocalStyle.has(vocalStyle))) {
     return { ok: false, error: "Un ou plusieurs paramètres musicaux sont invalides." };
   }
   const durationSeconds = Number(input.durationSeconds);
