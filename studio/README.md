@@ -84,3 +84,13 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Une garde éditoriale locale vérifie les textes saisis dans les projets, épisodes et scènes, ainsi que les actions de narration, d’affiche, de musique, d’export et de rendu vidéo. Lorsqu’un terme interdit est détecté, l’action concernée est bloquée et un rappel de la charte s’affiche.
 - Cette première garde repose sur des règles lexicales locales : elle n’est pas une modération sémantique exhaustive. Les médias importés (images, vidéos et sons) doivent encore être contrôlés manuellement; une analyse automatique des fichiers sera nécessaire avant une production ouverte au public.
 - Aucun service distant, abonnement ou crédit de génération n’est utilisé par cette fonctionnalité.
+
+
+## UNIVORA Music — première extension produit
+- Deux modes de brief : chanson complète avec voix chantées et arrangement, ou instrumental sans voix.
+- Paramètres : description, style musical, ambiance, langue, durée cible, tempo, style vocal et paroles facultatives.
+- Les briefs sont sauvegardés localement dans le navigateur et exportables en JSON.
+- L’outil sonore procédural antérieur est conservé séparément comme esquisse de test; il ne doit pas être présenté comme une chanson générée.
+- Aucun moteur de génération musicale distant n’est connecté dans cette étape. Le panneau indique explicitement cette limite.
+- Architecture à venir : API serveur authentifiée, validation éditoriale, adaptateur fournisseur indépendant, suivi de tâche, stockage sécurisé des fichiers audio, quotas et consentement avant toute dépense. Les clés des fournisseurs ne doivent jamais être exposées dans le navigateur.
+- Toute génération payante, activation d’abonnement ou consommation de crédits exige une validation explicite distincte.
