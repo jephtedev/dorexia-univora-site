@@ -177,6 +177,89 @@ async function playTimeline(){
  timelineRun.raf=requestAnimationFrame(syncTimelineFrame);
 }
 $("#timelinePlay").addEventListener("click",playTimeline);
+
+/* Rendu vidéo local : canvas + MediaRecorder, sans service distant. */
+let renderBusy=false;
+function renderTextCard(ctx,canvas,title,subtitle,second){
+ const g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,"#0b192c");g.addColorStop(.58,"#163a63");g.addColorStop(1,"#050b16");ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.strokeStyle="#d4af3766";ctx.lineWidth=4;ctx.beginPath();ctx.arc(canvas.width*.78,canvas.height*.3,canvas.height*.2,0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle="#d4af37";ctx.font="700 25px Arial";ctx.fillText("DORÉXIA UNIVORA™",64,76);
+ ctx.fillStyle="#fff";ctx.font="700 46px Arial";const words=String(title||"UNIVORA STUDIO").split(/\s+/);let line="",y=canvas.height*.57;
+ for(const word of words){const next=line?line+" "+word:word;if(ctx.measureText(next).width>canvas.width-128&&line){ctx.fillText(line,64,y);y+=58;line=word}else line=next}
+ if(line)ctx.fillText(line,64,y);
+ ctx.fillStyle="#d9e3ef";ctx.font="24px Arial";const detail=String(subtitle||"").slice(0,110);ctx.fillText(detail,64,Math.min(canvas.height-75,y+65));
+ ctx.fillStyle="#d4af37";ctx.font="18px Arial";ctx.fillText(fmtTime(second),canvas.width-130,canvas.height-35);
+}
+async function exportTimelineVideo(){
+ if(!active||renderBusy)return;
+ const status=$("#timelineRenderStatus"),button=$("#timelineRender");
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="Ce navigateur ne prend pas en charge le rendu vidéo local (MediaRecorder/canvas). Essayez un navigateur récent sur ordinateur.";return}
+ const clips=ensureTimeline(active),files=await listAssets(active.id).catch(()=>[]);
+ if(!clips.length){status.textContent="Ajoutez au moins un clip à la timeline avant de générer la vidéo.";return}
+ const duration=timelineLength(),canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext("2d");if(!ctx){status.textContent="Impossible d'initialiser le rendu graphique.";return}
+ const stream=canvas.captureStream(30),audioContext=window.AudioContext?new AudioContext():null,audioDestination=audioContext?audioContext.createMediaStreamDestination():null;
+ if(audioDestination)audioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ const media=new Map(),urls=[],sources=[],gains=[];
+ try{
+  for(const clip of clips){
+   if(!clip.assetId)continue;
+   const file=files.find(f=>f.id===clip.assetId);if(!file)continue;
+   const url=URL.createObjectURL(file.blob);urls.push(url);
+   let node;
+   if(clip.track==="video"&&file.type.startsWith("video/")){node=document.createElement("video");node.muted=true;node.playsInline=true;node.preload="auto";node.src=url}
+   else if(file.type.startsWith("image/")){node=new Image();node.src=url}
+   else if((clip.track==="audio"||clip.track==="voice")&&file.type.startsWith("audio/")){node=new Audio(url);node.preload="auto"}
+   if(!node)continue;
+   media.set(clip.id,{node,file,clip});
+   if(audioContext&&audioDestination&&(clip.track==="audio"||clip.track==="voice")&&node instanceof HTMLMediaElement){
+    const source=audioContext.createMediaElementSource(node),gain=audioContext.createGain();source.connect(gain);gain.connect(audioDestination);sources.push(source);gains.push({gain,clip});
+   }
+  }
+  await Promise.all([...media.values()].map(({node})=>new Promise(resolve=>{if(node instanceof HTMLImageElement){if(node.complete)resolve();else{node.onload=resolve;node.onerror=resolve}}else{node.addEventListener("loadedmetadata",resolve,{once:true});node.addEventListener("error",resolve,{once:true});node.load?.()}})));
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime)throw new Error("Aucun format WebM pris en charge par MediaRecorder sur cet appareil.");
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000}),chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:mime}));recorder.onerror=()=>reject(new Error("Le navigateur a interrompu l'enregistrement."))});
+  if(audioContext&&audioContext.state==="suspended")await audioContext.resume();
+  const started=performance.now();let lastStatus=0;
+  recorder.start(500);renderBusy=true;button.disabled=true;button.textContent="Rendu en cours…";status.textContent="Rendu en cours : 0% — gardez cette page ouverte.";
+  const draw=async()=>{
+   const elapsed=(performance.now()-started)/1000,t=Math.min(duration,elapsed);
+   const activeVideo=clips.filter(c=>c.track==="video"&&t>=Number(c.start||0)&&t<Number(c.start||0)+Number(c.duration||1)).sort((a,b)=>a.start-b.start).at(-1);
+   const activeImage=activeVideo&&media.get(activeVideo.id),activeNode=activeImage?.node;
+   if(activeNode instanceof HTMLVideoElement){
+    const wanted=Number(activeVideo.trimIn||0)+t-Number(activeVideo.start||0);
+    if(Math.abs(activeNode.currentTime-wanted)>.35){try{activeNode.currentTime=wanted}catch(e){}}
+    if(activeNode.paused)try{await activeNode.play()}catch(e){}
+    ctx.fillStyle="#050b16";ctx.fillRect(0,0,canvas.width,canvas.height);
+    if(activeNode.readyState>=2){const scale=Math.min(canvas.width/activeNode.videoWidth,canvas.height/activeNode.videoHeight),w=activeNode.videoWidth*scale,h=activeNode.videoHeight*scale;ctx.drawImage(activeNode,(canvas.width-w)/2,(canvas.height-h)/2,w,h)}
+   }else if(activeNode instanceof HTMLImageElement&&activeNode.complete&&activeNode.naturalWidth){
+    const scale=Math.min(canvas.width/activeNode.naturalWidth,canvas.height/activeNode.naturalHeight),w=activeNode.naturalWidth*scale,h=activeNode.naturalHeight*scale;ctx.fillStyle="#050b16";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(activeNode,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+   }else{
+    const scene=activeVideo?.sourceKind==="scene"?ensureScenes(active).find(s=>s.id===activeVideo.sourceId):null;
+    renderTextCard(ctx,canvas,scene?.title||activeVideo?.name||active.name,scene?.description||active.brief,t);
+   }
+   for(const {clip,node} of [...media.values()].filter(x=>x.clip.track==="audio"||x.clip.track==="voice")){
+    const local=t-Number(clip.start||0),inside=local>=0&&local<Number(clip.duration||1);
+    if(inside){const wanted=Number(clip.trimIn||0)+local;if(Math.abs(node.currentTime-wanted)>.45){try{node.currentTime=wanted}catch(e){}}node.volume=1;if(node.paused)try{await node.play()}catch(e){}}
+    else if(!node.paused)node.pause();
+   }
+   gains.forEach(({gain,clip})=>{const inside=t>=Number(clip.start||0)&&t<Number(clip.start||0)+Number(clip.duration||1);gain.gain.value=inside?Math.max(0,Math.min(2,Number(clip.volume??100)/100)):0});
+   if(performance.now()-lastStatus>700){status.textContent="Rendu en cours : "+Math.min(100,Math.round(t/duration*100))+"% — ne quittez pas cette page.";lastStatus=performance.now()}
+   if(t<duration)requestAnimationFrame(()=>{draw().catch(err=>{recorder.stop();status.textContent="Erreur de rendu : "+err.message})});else recorder.stop();
+  };
+  await draw();
+  const blob=await finished;
+  if(!blob.size)throw new Error("Le fichier vidéo généré est vide.");
+  downloadBlob(blob,(active.name||"univora-video").replace(/[^a-z0-9-_]+/gi,"-").toLowerCase()+".webm");
+  status.textContent="Vidéo WebM générée et téléchargée ("+(blob.size/1024/1024).toFixed(1)+" Mo). La qualité dépend de l'appareil et du navigateur.";
+ }catch(err){status.textContent="Rendu impossible : "+err.message}
+ finally{renderBusy=false;button.disabled=false;button.textContent="✦ Générer la vidéo";for(const {node} of media.values()){try{node.pause();node.removeAttribute("src");node.load?.()}catch(e){}}urls.forEach(URL.revokeObjectURL);if(audioContext)await audioContext.close().catch(()=>{});stream.getTracks().forEach(t=>t.stop())}
+}
+$("#timelineRender").addEventListener("click",exportTimelineVideo);
+
 $("#timelineStop").addEventListener("click",()=>{stopTimelinePlayback();setTimelineClock(0)});
 $("#timelineSeek").addEventListener("input",e=>{
  const value=Number(e.target.value)||0;setTimelineClock(value);
