@@ -9,19 +9,20 @@ Espace de création audiovisuelle de DORÉXIA UNIVORA™.
 - Import local de médias pour préparer les productions.
 - Éditeur de scénario avec scènes, lieux, descriptions visuelles, dialogues et durées.
 - Storyboard réorganisable, avec modification et suppression des scènes.
-- Prévisualisation de timeline basée sur les durées estimées.\n- Éditeur multipiste local : clips vidéo, musique et voix, position, durée, volume, aperçu des médias et suppression.
+- Prévisualisation de timeline basée sur les durées estimées.
+- Éditeur multipiste local : clips vidéo, musique et voix, position, durée, volume, début de source (découpage non destructif), aperçu et suppression.
+- Transport de lecture synchronisée des pistes audio/voix et vidéo, avec curseur de lecture et horloge.
 - Interface responsive ordinateur, tablette et mobile.
 
 ## État actuel
-Cette branche contient une première interface de prototype. Les moteurs de génération vidéo, musique, image et voix ne sont pas encore connectés. Aucun rendu IA, export final, stockage cloud, compte utilisateur ou paiement n'est actif. Les scènes et briefs sont enregistrés dans le stockage local du navigateur; les fichiers importés ne sont pas téléversés et leur sélection n'est pas encore conservée après fermeture de la session.
+Cette branche contient une première interface de prototype. Les moteurs de génération vidéo, musique, image et voix ne sont pas encore connectés. Aucun rendu IA ni export final MP4 n'est actif. La lecture synchronisée fonctionne sur les médias importés localement et dépend des formats pris en charge par le navigateur. Le stockage des projets reste local au navigateur; les fichiers médias sont stockés dans IndexedDB sur l'appareil. Les scènes et briefs sont enregistrés dans le stockage local du navigateur; les fichiers importés ne sont pas téléversés et leur sélection n'est pas encore conservée après fermeture de la session.
 
 ## Étapes suivantes
-1. Valider l'expérience et les modules prioritaires.
-2. Concevoir le backend, l'authentification, le stockage sécurisé et la base de données.
-3. Construire le pipeline vidéo : scénario, storyboard, scènes, voix, musique, montage et rendu.
+1. Tester la lecture synchronisée sur ordinateur, tablette et mobile.
+2. Ajouter un rendu vidéo/audio MP4 avec un moteur adapté, puis tester la qualité et la synchronisation.
+3. Concevoir le backend, l'authentification et le stockage sécurisé.
 4. Comparer les fournisseurs de génération et leurs coûts avant toute connexion.
-5. Ajouter timeline, mixage et export.
-6. Ajouter tests, contrôles de sécurité et déploiement après validation.
+5. Ajouter tests, contrôles de sécurité et déploiement après validation.
 
 ## Utilisation du prototype
 Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conservés dans le stockage local du navigateur.
