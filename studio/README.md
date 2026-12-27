@@ -76,3 +76,11 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Réglages individuels de luminosité (50–150 %), contraste (50–150 %) et zoom (100–160 %).
 - Les réglages sont sauvegardés dans le clip et appliqués au rendu vidéo WebM local pour les sources vidéo et images.
 - Les effets sont appliqués au rendu final expérimental; la prévisualisation de lecture multipiste dans la page ne reproduit pas encore tous les effets visuels.
+
+
+## Charte éditoriale DORÉXIA UNIVORA™
+- UNIVORA Studio est réservé aux créations éducatives, familiales, positives et constructives qui transmettent des leçons utiles à la société.
+- Sont exclus : les films et séries d’horreur, la nudité, la pornographie, les contenus à caractère sexuel, ainsi que les films et séries centrés sur la guerre.
+- Une garde éditoriale locale vérifie les textes saisis dans les projets, épisodes et scènes, ainsi que les actions de narration, d’affiche et de rendu vidéo. Lorsqu’un terme interdit est détecté, l’action concernée est bloquée et un rappel de la charte s’affiche.
+- Cette première garde repose sur des règles lexicales locales : elle n’est pas une modération sémantique exhaustive et devra être renforcée avant toute connexion à des générateurs externes.
+- Aucun service distant, abonnement ou crédit de génération n’est utilisé par cette fonctionnalité.
