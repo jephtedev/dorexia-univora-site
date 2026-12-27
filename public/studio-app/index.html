@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b192c">
+<meta name="description" content="UNIVORA Studio — espace de création audiovisuelle."><title>UNIVORA Studio</title><link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#"><span class="brandmark">U</span><span><b>UNIVORA</b><small>STUDIO</small></span></a>
+<div class="eyebrow">ESPACE DE CRÉATION</div>
+<nav>
+<button class="nav active" data-view="home">◈ <span>Vue d’ensemble</span></button>
+<button class="nav" data-view="projects">▦ <span>Mes projets</span></button>
+<button class="nav" data-view="video">▶ <span>Création vidéo</span></button>
+<button class="nav" data-view="audio">♫ <span>Musique & audio</span></button>
+<button class="nav" data-view="image">▧ <span>Images & affiches</span></button>
+<button class="nav" data-view="voice">◉ <span>Voix & narration</span></button>
+<button class="nav" data-view="timeline">▤ <span>Montage & timeline</span></button>
+</nav>
+<div class="sidebottom"><div class="storage"><small>ESPACE DE TRAVAIL</small><b>Prototype local</b><div class="track"><i></i></div><small>Aucun média envoyé au cloud</small></div><div class="profile"><span class="avatar">DU</span><span><b>DORÉXIA UNIVORA</b><small>Studio créatif</small></span><i></i></div></div>
+</aside>
+<main>
+<header class="topbar"><button class="menu" id="menu">☰</button><div>UNIVORA Studio <span>/</span> <b id="crumb">Vue d’ensemble</b></div><div class="topright"><small>● Espace de travail prêt</small><button class="gold" id="newTop">＋ Nouveau projet</button></div></header>
+<section class="view active" id="home">
+<div class="hero"><div><div class="eyebrow">L’ATELIER DE CRÉATION DORÉXIA</div><h1>Donnez vie à vos <em>idées.</em></h1><p>Un espace unique pour concevoir des vidéos, composer des musiques, créer des visuels et préparer vos productions.</p><button class="gold" id="newHero">＋ Créer un projet</button> <button class="ghost" data-go="projects">Explorer mes projets →</button></div><div class="orb"><div class="core">U<small>CREATE</small></div><span class="chip c1">▶ VIDÉO</span><span class="chip c2">♫ AUDIO</span><span class="chip c3">▧ VISUEL</span></div></div>
+<div class="heading"><div><div class="eyebrow">VOTRE ESPACE</div><h2>Que souhaitez-vous créer ?</h2></div><small>Choisissez un atelier pour commencer</small></div>
+<div class="creategrid">
+<button class="createcard" data-create="video"><span>▶</span><b>Vidéo & cinéma</b><small>Scènes, clips, films, bandes-annonces et formats courts.</small><strong>Ouvrir l’atelier ↗</strong></button>
+<button class="createcard" data-create="audio"><span>♫</span><b>Musique & audio</b><small>Musiques originales, ambiances, jingles et effets sonores.</small><strong>Ouvrir l’atelier ↗</strong></button>
+<button class="createcard" data-create="image"><span>▧</span><b>Images & design</b><small>Affiches, concepts visuels, miniatures et illustrations.</small><strong>Ouvrir l’atelier ↗</strong></button>
+<button class="createcard" data-create="voice"><span>◉</span><b>Voix & narration</b><small>Voix off, dialogues, narration et préparation audio.</small><strong>Ouvrir l’atelier ↗</strong></button>
+</div>
+<div class="heading"><div><div class="eyebrow">EN COURS</div><h2>Projets récents</h2></div><button class="link" data-go="projects">Voir tous les projets →</button></div>
+<div class="projectgrid" id="recent"></div>
+<div class="notice"><b>✦</b><div><strong>Un studio, plusieurs outils.</strong><p>Cette première version pose les fondations de l’interface. Les moteurs de génération vidéo, musique et voix seront connectés dans les prochaines étapes, après sélection des services et validation des coûts.</p></div></div>
+</section>
+<section class="view" id="projects"><div class="pagehead"><div><div class="eyebrow">BIBLIOTHÈQUE CRÉATIVE</div><h1>Mes projets</h1><p>Retrouvez et organisez vos créations au même endroit.</p></div><button class="gold" id="newList">＋ Nouveau projet</button></div><div class="toolbar"><input id="search" placeholder="⌕  Rechercher un projet..."><select id="filter"><option value="all">Tous les projets</option><option value="video">Vidéos</option><option value="audio">Musique & audio</option><option value="image">Images</option><option value="voice">Voix</option></select></div><div class="projectgrid" id="all"></div><div class="empty" id="empty" hidden><b>◇</b><strong>Aucun projet pour le moment</strong><p>Créez votre premier projet pour commencer.</p><button class="gold" id="emptyNew">Créer un projet</button></div></section>
+<section class="view" id="create"><div class="pagehead"><div><div class="eyebrow">NOUVELLE CRÉATION</div><h1 id="createTitle">Créer un projet</h1><p id="createDesc">Définissez votre idée et préparez votre espace de production.</p></div><button class="ghost" data-go="home">← Retour</button></div>
+<div class="creator"><form id="projectForm"><label>Nom du projet</label><input id="name" required maxlength="70" placeholder="Ex. : Le voyage de demain"><label>Type de création</label><select id="type"><option value="video">Vidéo & cinéma</option><option value="audio">Musique & audio</option><option value="image">Images & design</option><option value="voice">Voix & narration</option></select><label>Décrivez votre idée</label><textarea id="brief" rows="5" maxlength="1200" placeholder="Ambiance, sujet, style, durée, résultat souhaité..."></textarea><div class="formrow"><div><label>Format</label><select id="format"><option>16:9 — Paysage</option><option>9:16 — Vertical</option><option>1:1 — Carré</option><option>Audio uniquement</option></select></div><div><label>Langue principale</label><select id="language"><option>Français</option><option>Lingala</option><option>Anglais</option><option>Sans dialogue</option></select></div></div><div class="formactions"><button type="button" class="ghost" data-go="home">Annuler</button><button type="submit" class="gold">Créer l’espace de projet →</button></div></form><aside class="aside"><div class="asideicon">✦</div><h3>Votre idée mérite un studio.</h3><p>Chaque projet conservera son brief, son format et son type de création. Vous pourrez ensuite y organiser les scènes, les pistes audio, les médias et les exports.</p><hr><small>À SAVOIR</small><p>La création de projet est locale dans cette version. Aucun rendu IA ni export final n’est lancé ici.</p></aside></div></section>
+<section class="view" id="detail"><div class="pagehead"><div><div class="eyebrow">ESPACE DE PRODUCTION</div><h1 id="detailName">Projet</h1><p id="detailMeta">Projet créatif</p></div><button class="ghost" data-go="projects">← Mes projets</button></div><div class="detailbox"><div class="detailtop"><div><small>BRIEF CRÉATIF</small><p id="detailBrief"></p></div><span class="pill">Brouillon</span></div><div class="tools"><button data-tool="media">＋<b>Importer des médias</b><small>Images, vidéos et sons</small></button><button data-tool="timeline">▤<b>Préparer le montage</b><small>Scènes et pistes</small></button><button data-tool="script">✎<b>Écrire le scénario</b><small>Idées et séquences</small></button><button data-tool="export">⇧<b>Préparer l’export</b><small>Format et qualité</small></button></div><div class="drop"><input id="media" type="file" multiple accept="image/*,video/*,audio/*" hidden><button id="upload">⇧<b>Déposez vos fichiers ici</b><small>ou cliquez pour sélectionner des médias sur votre appareil</small></button><div id="mediaList"></div></div></div><section class="scene-workspace" id="sceneWorkspace">
+<div class="workspace-head"><div><div class="eyebrow">ÉCRITURE & PRÉPRODUCTION</div><h2>Scénario & storyboard</h2><p>Construisez votre production scène par scène.</p></div><span class="pill">Sauvegarde locale</span></div>
+<div class="scene-layout">
+<form id="sceneForm" class="scene-form">
+<h3 id="sceneFormTitle">Ajouter une scène</h3>
+<label for="sceneTitle">Titre de la scène</label><input id="sceneTitle" maxlength="90" required placeholder="Ex. : Le premier signal">
+<label for="scenePlace">Lieu / décor</label><input id="scenePlace" maxlength="100" placeholder="Ex. : Appartement — salon">
+<label for="sceneDescription">Action et description visuelle</label><textarea id="sceneDescription" rows="4" maxlength="1400" placeholder="Que voit-on ? Que font les personnages ? Quelle ambiance ?"></textarea>
+<div class="formrow"><div><label for="sceneDuration">Durée estimée (secondes)</label><input id="sceneDuration" type="number" min="1" max="3600" value="30"></div><div><label for="sceneShot">Type de plan</label><select id="sceneShot"><option>Plan large</option><option>Plan moyen</option><option>Gros plan</option><option>Plan rapproché</option><option>Plan séquence</option><option>Vue aérienne</option></select></div></div>
+<label for="sceneDialogue">Dialogue / voix off</label><textarea id="sceneDialogue" rows="3" maxlength="1000" placeholder="Personnage : texte du dialogue…"></textarea>
+<div class="formactions"><button type="reset" class="ghost" id="sceneCancel">Effacer</button><button type="submit" class="gold" id="sceneSubmit">＋ Ajouter la scène</button></div>
+<input type="hidden" id="sceneId">
+</form>
+<div class="storyboard-panel"><div class="storyboard-title"><div><h3>Storyboard</h3><small id="sceneCount">0 scène</small></div><span class="eyebrow">ORDRE DE PRODUCTION</span></div><div id="sceneList" class="scene-list"><div class="scene-empty">Aucune scène. Ajoutez la première pour commencer votre storyboard.</div></div></div>
+</div>
+<div class="timeline-panel"><div class="storyboard-title"><div><h3>Prévisualisation de la timeline</h3><small>Durées estimées des scènes — pas encore de rendu vidéo</small></div><span class="eyebrow">MONTAGE</span></div><div id="timelineTracks" class="timeline-tracks"><div class="scene-empty">Les blocs de scènes apparaîtront ici.</div></div></div>
+
+<div class="studio-workbench">
+<div class="workspace-head"><div><div class="eyebrow">BIBLIOTHÈQUE LOCALE</div><h2>Médias du projet</h2><p>Prévisualisez vos images, vidéos et sons importés.</p></div><span class="pill">Sur cet appareil</span></div>
+<div id="assetLibrary" class="asset-library"><div class="scene-empty">Aucun média importé dans ce projet.</div></div>
+<div class="workspace-head tool-head"><div><div class="eyebrow">ATELIER AUDIO</div><h2>Composer une ambiance</h2><p>Générez une courte base musicale instrumentale et exportez-la en WAV.</p></div><span class="pill">Génération locale</span></div>
+<div class="audio-maker"><div class="audio-controls">
+<label for="musicMood">Ambiance</label><select id="musicMood"><option value="calm">Calme et cinématique</option><option value="hope">Inspirante et lumineuse</option><option value="tension">Suspense léger</option><option value="ambient">Atmosphère électronique</option></select>
+<label for="musicTempo">Tempo (BPM)</label><input id="musicTempo" type="number" min="55" max="160" value="90">
+<label for="musicDuration">Durée</label><select id="musicDuration"><option value="15">15 secondes</option><option value="30" selected>30 secondes</option><option value="45">45 secondes</option><option value="60">60 secondes</option></select>
+<div class="audio-actions"><button class="gold" id="composeMusic" type="button">♫ Générer la musique</button><button class="ghost" id="downloadMusic" type="button" disabled>Télécharger WAV</button></div>
+</div><div class="audio-preview"><div class="waveform" id="waveform" aria-label="Aperçu de la forme d’onde"><i style="--h:18%"></i><i style="--h:55%"></i><i style="--h:20%"></i><i style="--h:57%"></i><i style="--h:22%"></i><i style="--h:59%"></i><i style="--h:24%"></i><i style="--h:61%"></i><i style="--h:26%"></i><i style="--h:63%"></i><i style="--h:28%"></i><i style="--h:65%"></i><i style="--h:30%"></i><i style="--h:67%"></i><i style="--h:32%"></i><i style="--h:69%"></i><i style="--h:34%"></i><i style="--h:71%"></i><i style="--h:36%"></i><i style="--h:73%"></i><i style="--h:38%"></i><i style="--h:75%"></i><i style="--h:40%"></i><i style="--h:77%"></i></div><audio id="musicPlayer" controls hidden></audio><p id="musicStatus" class="tool-status">Choisissez une ambiance puis générez votre première composition.</p></div></div>
+<div class="workspace-head tool-head"><div><div class="eyebrow">VOIX & NARRATION</div><h2>Studio de voix</h2><p>Écoutez votre texte avec les voix disponibles sur votre appareil.</p></div><span class="pill">Synthèse du navigateur</span></div>
+<div class="voice-maker"><textarea id="voiceText" rows="4" maxlength="3000" placeholder="Écrivez ici votre narration ou vos dialogues..."></textarea><div class="voice-controls"><select id="voiceChoice" aria-label="Voix disponible"><option value="">Voix par défaut</option></select><label>Débit <input id="voiceRate" type="range" min="0.7" max="1.3" step="0.05" value="1"></label><button class="gold" id="speakText" type="button">▶ Écouter la narration</button><button class="ghost" id="stopSpeech" type="button">Arrêter</button></div><p class="tool-status" id="voiceStatus">La disponibilité des voix dépend du navigateur et de l’appareil.</p></div>
+</div>
+</section>
+</section>
+<footer>DORÉXIA UNIVORA™ <span>— L’innovation ne s’arrête jamais. L’avenir se construit ensemble.</span></footer>
+</main></div>
+<dialog id="dialog"><form method="dialog"><button class="close">×</button><div class="eyebrow">NOUVEAU PROJET</div><h2>Que voulez-vous créer ?</h2><p>Choisissez votre atelier pour démarrer.</p><div class="choices"><button type="button" data-create="video">▶ <span>Vidéo & cinéma</span></button><button type="button" data-create="audio">♫ <span>Musique & audio</span></button><button type="button" data-create="image">▧ <span>Images & design</span></button><button type="button" data-create="voice">◉ <span>Voix & narration</span></button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div><script src="./studio.js"></script>
+</body></html>
