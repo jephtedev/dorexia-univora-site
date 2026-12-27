@@ -22,6 +22,7 @@
     createdAt: new Date().toISOString()
   });
   const syncMode = () => {
+    modeInputs.forEach(input => input.closest(".music-mode-option")?.classList.toggle("is-selected", input.checked));
     const instrumental = form.querySelector('input[name="musicMode"]:checked')?.value === "instrumental";
     lyricsWrap.hidden = instrumental;
     $("#musicVocalStyle").disabled = instrumental;
