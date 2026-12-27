@@ -44,10 +44,11 @@ export async function GET(request: Request) {
     }
 
     const rawBefore = url.searchParams.get("before");
+    const beforeId = url.searchParams.get("beforeId");
     let before: Date | undefined;
     if (rawBefore !== null) {
       before = new Date(rawBefore);
-      if (!Number.isFinite(before.getTime())) {
+      if (!Number.isFinite(before.getTime()) || !beforeId || beforeId.length > 64) {
         return NextResponse.json({ error: "INVALID_CURSOR" }, { status: 400 });
       }
     }
@@ -55,7 +56,12 @@ export async function GET(request: Request) {
     const events = await prisma.auditLog.findMany({
       where: {
         organizationId,
-        ...(before ? { createdAt: { lt: before } } : {}),
+        ...(before && beforeId ? {
+          OR: [
+            { createdAt: { lt: before } },
+            { createdAt: before, id: { lt: beforeId } },
+          ],
+        } : {}),
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: parsedLimit + 1,
@@ -98,6 +104,7 @@ export async function GET(request: Request) {
       organizationId,
       items,
       nextBefore: hasMore && page.length > 0 ? page[page.length - 1].createdAt.toISOString() : null,
+      nextBeforeId: hasMore && page.length > 0 ? page[page.length - 1].id : null,
     }, { headers: { "Cache-Control": "no-store, private" } });
   } catch {
     return NextResponse.json({ error: "SERVICE_UNAVAILABLE" }, { status: 503 });
