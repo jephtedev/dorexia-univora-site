@@ -91,3 +91,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .episode-card-body p{font-size:11px;color:#b4c1cf;margin:0 0 5px;line-height:1.5}
 .episode-card-body small{font-size:9px;color:#d4af37}
 @media(max-width:560px){.series-manager{padding:13px}.episode-card{grid-template-columns:1fr auto}.episode-index{grid-column:1/-1}.episode-card-body{min-width:0}.episode-card .ghost{grid-column:2;grid-row:2}}
+
+/* Console de rendu vidéo local */
+.render-console{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;margin:14px 0 18px;padding:16px 18px;border:1px solid #806b32;border-radius:14px;background:linear-gradient(135deg,#172f49,#0c1c2e);box-shadow:0 12px 28px #020a1340}
+.render-console>div b,.render-console>div small{display:block}.render-console>div b{font:700 13px Manrope;color:#f4e4aa}.render-console>div small{font-size:10px;color:#aab9c8;margin-top:5px}.render-console .tool-status{grid-column:1/-1;margin:0}.render-console button:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.render-console{grid-template-columns:1fr}.render-console button{width:100%}}
