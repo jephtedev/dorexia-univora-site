@@ -70,3 +70,9 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Une réplique apparaît à son horodatage et reste visible jusqu’au prochain repère, ou quatre secondes si aucun repère ne suit.
 - Les sous-titres sont intégrés au rendu WebM local. Ils restent modifiables dans les paramètres du clip.
 - Cette version ne génère pas automatiquement les transcriptions et ne fait pas de reconnaissance vocale; les dialogues doivent être saisis et horodatés manuellement.
+
+## Effets visuels par clip
+- Préréglages : original, cinématique, noir et blanc, sépia, couleurs vives et tons froids.
+- Réglages individuels de luminosité (50–150 %), contraste (50–150 %) et zoom (100–160 %).
+- Les réglages sont sauvegardés dans le clip et appliqués au rendu vidéo WebM local pour les sources vidéo et images.
+- Les effets sont appliqués au rendu final expérimental; la prévisualisation de lecture multipiste dans la page ne reproduit pas encore tous les effets visuels.
