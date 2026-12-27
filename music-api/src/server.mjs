@@ -86,10 +86,12 @@ export function createMusicApiServer() {
     if (req.method !== "POST" || url.pathname !== "/v1/music/generations") {
       return send(res, 404, { error: "NOT_FOUND", requestId }, corsOrigin);
     }
-    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
-    if (!rateAllowed(ip)) return send(res, 429, { error: "RATE_LIMITED", message: "Trop de demandes. Réessayez dans une minute.", requestId }, corsOrigin);
     const identity = verifyAccessToken(bearer(req));
     if (!identity) return send(res, 401, { error: "UNAUTHORIZED", message: "Une session utilisateur valide est nécessaire.", requestId }, corsOrigin);
+    if (!rateAllowed(identity.userId)) return send(res, 429, { error: "RATE_LIMITED", message: "Trop de demandes. Réessayez dans une minute.", requestId }, corsOrigin);
+    if (!String(req.headers["content-type"] || "").toLowerCase().startsWith("application/json")) {
+      return send(res, 415, { error: "UNSUPPORTED_MEDIA_TYPE", message: "Envoyez un corps application/json.", requestId }, corsOrigin);
+    }
     let body;
     try { body = await readJson(req); }
     catch (error) { return send(res, error.status || 400, { error: "INVALID_REQUEST", message: error.message, requestId }, corsOrigin); }
