@@ -25,3 +25,10 @@ Cette branche contient une première interface de prototype. Les moteurs de gén
 
 ## Utilisation du prototype
 Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conservés dans le stockage local du navigateur.
+## Intégration Wix préparée
+- Site cible : DORÉXIA UNIVORA — UNIVORA.
+- URL de l'espace prévu : `/studio/`.
+- La page d'accueil contient un lien de navigation « Studio » et une présentation dédiée.
+- Le dossier `studio/` est autonome : HTML, CSS et JavaScript chargés avec des chemins relatifs.
+- Cette intégration est préparée sur la branche `feature/univora-studio-wix-integration`; elle n'a pas encore été publiée sur Wix.
+- La publication doit envoyer les fichiers complets `index.html`, `studio/index.html`, `studio/studio.css` et `studio/studio.js`, sans remplacer les autres pages et médias du site.
