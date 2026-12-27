@@ -76,6 +76,7 @@
       notice.id = "editorialPolicyNotice";
       notice.className = "editorial-policy-notice";
       notice.setAttribute("role", "note");
+      notice.style.cssText = "display:flex;gap:14px;align-items:flex-start;margin:18px 0 28px;padding:18px 20px;border:1px solid #806b32;border-radius:14px;background:linear-gradient(120deg,#172f49,#0b192c);color:#edf2f7;box-shadow:0 12px 28px #020a1330";
       notice.innerHTML =
         '<span class="editorial-policy-mark">✦</span>' +
         '<div><strong>Notre charte de création</strong>' +
@@ -89,6 +90,7 @@
       const hint = document.createElement("p");
       hint.id = "editorialPolicyHint";
       hint.className = "editorial-policy-hint";
+      hint.style.cssText = "margin:0 0 14px;padding:12px 14px;border-left:3px solid #d4af37;background:#132a42;color:#dce5f0;font-size:12px;line-height:1.6;border-radius:0 8px 8px 0";
       hint.textContent = "Chaque projet doit respecter la charte familiale, éducative et constructive de DORÉXIA UNIVORA™.";
       creator.insertAdjacentElement("beforebegin", hint);
     }
