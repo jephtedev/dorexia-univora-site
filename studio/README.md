@@ -64,3 +64,9 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Transition de fondu d’entrée et de sortie, appliquée sur 0,8 seconde.
 - Les paramètres d’habillage sont conservés avec le projet local et éditables clip par clip.
 - Le fondu est appliqué au rendu vidéo exporté; il ne s’agit pas encore d’un système de transitions entre deux plans ni d’un éditeur de sous-titres synchronisés mot à mot.
+
+## Sous-titres synchronisés
+- Chaque clip vidéo accepte une liste de répliques horodatées, une par ligne, au format `MM:SS|Texte` ou `secondes|Texte`.
+- Une réplique apparaît à son horodatage et reste visible jusqu’au prochain repère, ou quatre secondes si aucun repère ne suit.
+- Les sous-titres sont intégrés au rendu WebM local. Ils restent modifiables dans les paramètres du clip.
+- Cette version ne génère pas automatiquement les transcriptions et ne fait pas de reconnaissance vocale; les dialogues doivent être saisis et horodatés manuellement.
