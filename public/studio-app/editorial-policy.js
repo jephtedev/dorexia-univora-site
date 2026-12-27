@@ -21,7 +21,8 @@
     "projectForm",
     "episodeForm",
     "sceneForm",
-    "timelineClipForm"
+    "timelineClipForm",
+    "musicBriefForm"
   ]);
 
   const ACTION_BUTTONS = new Set([
@@ -31,7 +32,8 @@
     "downloadMusic",
     "renderPoster",
     "downloadPoster",
-    "speakText"
+    "speakText",
+    "exportMusicBrief"
   ]);
 
   function collectFormText(form) {
