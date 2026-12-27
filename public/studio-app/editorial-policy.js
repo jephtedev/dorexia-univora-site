@@ -5,15 +5,15 @@
   const RULES = [
     {
       label: "contenu d’horreur",
-      pattern: /\b(horreur|horrifique|épouvante|terreur|gore|slasher|film d['’ ]horreur|série d['’ ]horreur|horror|horror movie|horror series|torture|zombie)\b/i
+      pattern: /\b(horreur|horrifique|epouvante|terreur|gore|slasher|film d['’ ]horreur|serie d['’ ]horreur|horror|horror movie|horror series|torture|zombie)\b/i
     },
     {
-      label: "nudité ou contenu pornographique / sexuel",
-      pattern: /\b(porn(?:o|ographie|ographique)?|pornographic|nudité|nu(e|es|s)?|naked|nudity|topless|sexe|sexuel(le|s)?|sexual|érotique|erotique|erotic|explicit|strip[- ]?tease|prostitution|adult content|contenu sexuel)\b/i
+      label: "nudite ou contenu pornographique / sexuel",
+      pattern: /\b(porn(?:o|ographie|ographique)?|pornographic|nudité|nu(e|es|s)?|naked|nudity|topless|sexe|sexuel(le|s)?|sexual|erotique|erotique|erotic|explicit|strip[- ]?tease|prostitution|adult content|contenu sexuel)\b/i
     },
     {
       label: "contenu centré sur la guerre",
-      pattern: /\b(guerre(s)?|war(fare)?|bataille rangée|champ de bataille|soldat(s)?|armée(s)?|militaire(s)?|bombardement(s)?|invasion(s)?|massacre(s)?|war movie|war series|film de guerre|série de guerre|arme(s) de guerre)\b/i
+      pattern: /\b(guerre(s)?|war(fare)?|bataille rangée|champ de bataille|soldat(s)?|armee(s)?|militaire(s)?|bombardement(s)?|invasion(s)?|massacre(s)?|war movie|war series|film de guerre|serie de guerre|arme(s) de guerre)\b/i
     }
   ];
 
@@ -60,7 +60,8 @@
   }
 
   function findViolation(text) {
-    return RULES.find((rule) => rule.pattern.test(text));
+    const normalized = String(text || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    return RULES.find((rule) => rule.pattern.test(normalized));
   }
 
   function showBlockedMessage(rule) {
