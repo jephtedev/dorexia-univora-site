@@ -46,7 +46,6 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
       setItems(Array.isArray(data.items) ? data.items : []);
       setNextBefore(typeof data.nextBefore === "string" ? data.nextBefore : null);
       setNextBeforeId(typeof data.nextBeforeId === "string" ? data.nextBeforeId : null);
-      setNextBeforeId(typeof data.nextBeforeId === "string" ? data.nextBeforeId : null);
     } catch {
       setError("Impossible de joindre Sentinelle pour le moment.");
       setItems([]);
@@ -77,6 +76,7 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
         return [...current, ...page.filter((item) => !known.has(item.id))];
       });
       setNextBefore(typeof data.nextBefore === "string" ? data.nextBefore : null);
+      setNextBeforeId(typeof data.nextBeforeId === "string" ? data.nextBeforeId : null);
     } catch {
       setError("Impossible de joindre Sentinelle pour charger la suite.");
     } finally {
