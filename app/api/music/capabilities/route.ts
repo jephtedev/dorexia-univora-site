@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { getMusicProvider } from "@/lib/music/provider";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const provider = getMusicProvider();
   return NextResponse.json({
     product: "UNIVORA Music",
     modes: ["song", "instrumental"],
@@ -13,7 +15,7 @@ export async function GET() {
       minTempoBpm: 50,
       maxTempoBpm: 200,
     },
-    provider: { configured: false, generationEnabled: false },
+    provider: { configured: Boolean(provider), id: provider?.id ?? null, generationEnabled: false },
     billing: { enabled: false, automaticCharges: false },
   }, { headers: { "Cache-Control": "no-store" } });
 }
