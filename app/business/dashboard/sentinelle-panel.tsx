@@ -20,12 +20,14 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [nextBeforeId, setNextBeforeId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!organizationId) return;
     setLoading(true);
     setError("");
     setNextBefore(null);
+    setNextBeforeId(null);
     try {
       const query = new URLSearchParams({ organizationId, limit: "20" });
       const response = await fetch("/api/business/security/audit-logs?" + query.toString(), {
@@ -43,6 +45,8 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
       }
       setItems(Array.isArray(data.items) ? data.items : []);
       setNextBefore(typeof data.nextBefore === "string" ? data.nextBefore : null);
+      setNextBeforeId(typeof data.nextBeforeId === "string" ? data.nextBeforeId : null);
+      setNextBeforeId(typeof data.nextBeforeId === "string" ? data.nextBeforeId : null);
     } catch {
       setError("Impossible de joindre Sentinelle pour le moment.");
       setItems([]);
@@ -52,11 +56,11 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
   }, [organizationId]);
 
   const loadMore = useCallback(async () => {
-    if (!organizationId || !nextBefore || loading) return;
+    if (!organizationId || !nextBefore || !nextBeforeId || loading) return;
     setLoading(true);
     setError("");
     try {
-      const query = new URLSearchParams({ organizationId, limit: "20", before: nextBefore });
+      const query = new URLSearchParams({ organizationId, limit: "20", before: nextBefore, beforeId: nextBeforeId });
       const response = await fetch("/api/business/security/audit-logs?" + query.toString(), {
         credentials: "same-origin",
         headers: { accept: "application/json" },
@@ -78,7 +82,7 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
     } finally {
       setLoading(false);
     }
-  }, [organizationId, nextBefore, loading]);
+  }, [organizationId, nextBefore, nextBeforeId, loading]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
