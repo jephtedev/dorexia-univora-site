@@ -19,6 +19,7 @@ Règle de déploiement : aucune publication, migration de base de données, acti
 - Jeton de session opaque aléatoire, stocké sous forme de hash SHA-256 côté base; révocation individuelle et globale disponibles.
 - Contrôle d'origine exact sur les endpoints sensibles qui l'utilisent.
 - Limitation de débit PostgreSQL avec identifiant haché.
+- Événements `auth.register` et `auth.login` inscrits dans `AuditLog`; l'inscription et son événement sont atomiques. Les journaux n'enregistrent ni mot de passe, ni e-mail, ni adresse IP, ni jeton de session.
 - UNIVORA Music exige une session et une adresse e-mail vérifiée; corps JSON limité, validation du brief et blocage éditorial.
 - Le fournisseur musical reste désactivé; aucune génération ni dépense n'est possible.
 
@@ -82,7 +83,7 @@ La sécurité des applications mobiles doit être évaluée à l'aide d'OWASP MA
 
 - Politique CSP testée et adaptée aux domaines réels.
 - MFA et matrice de permissions propriétaire/administrateurs.
-- Audit de sécurité centralisé et alertes; modèle de données et rétention définis.
+- Étendre l'audit aux déconnexions, changements de rôles, révocations, actions administratives et événements de fichiers; définir alertes, accès au journal et rétention.
 - Analyse des fichiers importés et stockage privé.
 - Gestion des secrets, rotation, sauvegardes et plan d'incident.
 - Pipeline de build reproductible, SBOM, scans de dépendances et de secrets.
@@ -104,5 +105,6 @@ La sécurité des applications mobiles doit être évaluée à l'aide d'OWASP MA
 - Aucun changement de base de données ou de données de production n'est inclus.
 - Aucun fournisseur n'est activé; aucun crédit dépensé.
 - Aucune APK, application desktop ou mise à jour signée n'est encore produite.
+- L'audit actuellement branché couvre uniquement l'inscription et la connexion réussies; il ne constitue pas encore une traçabilité complète ni une alerte en temps réel.
 - L'ajout d'en-têtes ne remplace pas les tests de déploiement, CSP, MFA, stockage, signatures ou audit.
 
