@@ -1,6 +1,6 @@
 # UNIVORA Music — file persistante des générations
 
-Statut : fondation de données uniquement. Aucun fournisseur n'est activé et aucune génération n'est déclenchée.
+Statut : fondation de données et lecture d'historique en place. Aucun fournisseur n'est activé et aucune génération n'est déclenchée.
 
 ## Modèle persistant
 
@@ -14,6 +14,15 @@ La table `MusicGeneration` conserve :
 - des dates de mise en file, de début et de fin ainsi qu'un code d'échec non sensible.
 
 Les index permettent de retrouver l'historique d'un utilisateur et les tâches en attente. L'identifiant fournisseur est unique lorsqu'il est renseigné.
+
+## API actuellement disponible
+
+- `GET /api/music/generations` : historique privé paginé de l'utilisateur connecté et vérifié.
+- Paramètres : `limit` (1–50, défaut 20) et `offset` (0–5000, défaut 0).
+- La requête est filtrée côté serveur par l'identifiant de session. Aucun identifiant utilisateur fourni par le navigateur n'est accepté.
+- Les clés de stockage, identifiants fournisseur et secrets ne sont jamais retournés.
+- Les réponses sont privées, non mises en cache et limitées en fréquence.
+- `POST /api/music/generations` valide encore le brief mais reste fermé tant que le moteur et la chaîne complète ne sont pas activés.
 
 ## Règles obligatoires avant activation
 
@@ -34,14 +43,14 @@ Les index permettent de retrouver l'historique d'un utilisateur et les tâches e
 - `PROCESSING` → `SUCCEEDED`, `FAILED` ou `CANCELLED`
 - `SUCCEEDED`, `FAILED` et `CANCELLED` sont terminaux.
 
-Toute transition doit être vérifiée côté serveur et ne peut pas être imposée par le client.
+La fonction `canTransitionMusicGeneration` centralise la vérification de ces transitions. Les événements répétés et les tentatives de réouverture d'un état terminal sont rejetés. Toute transition doit être exécutée côté serveur, jamais imposée par le client.
 
 ## Ce qui n'est pas encore activé
 
 - aucun adaptateur fournisseur ;
 - aucune file de travail ni worker ;
 - aucun stockage audio distant ;
-- aucune route de création ou de suivi des tâches persistantes ;
+- aucune route de création, d'annulation ou de callback de tâche persistante ;
 - aucun paiement ni consommation de crédits.
 
-La route de génération existante reste en mode fermé tant que l'ensemble de la chaîne et les contrôles de coût ne sont pas prêts. La migration doit être appliquée uniquement dans un environnement de développement/test avant toute décision de production.
+Aucune migration de production, aucun déploiement public et aucun achat ne sont effectués dans cette phase. La migration doit être appliquée uniquement dans un environnement de développement/test avant toute décision de production.
