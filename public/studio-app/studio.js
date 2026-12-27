@@ -95,7 +95,7 @@ async function renderTimelineEditor(){
   const blocks=rows.map(c=>'<div class="timeline-block '+track+'" style="left:'+Math.min(99,Math.max(0,Number(c.start)||0)/total*100)+'%;width:'+Math.max(3,Math.min(100,(Number(c.duration)||1)/total*100))+'%" title="'+esc(c.name)+'"><b>'+esc(c.name)+'</b><small>'+Number(c.start||0)+'s · '+Number(c.duration||1)+'s</small></div>').join("");
   return '<div class="timeline-lane"><div class="lane-label">'+({video:"VIDÉO",audio:"MUSIQUE",voice:"VOIX"}[track])+'</div><div class="lane-track" style="min-width:'+Math.max(100,total*5)+'px"><div class="lane-ruler">0 s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/4)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/2)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total*.75)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total)+' s</div>'+blocks+'</div></div>';
  }).join("");
- $("#timelineClipList").innerHTML=clips.length?clips.map(c=>'<article class="timeline-clip-edit"><div><b>'+esc(c.name)+'</b><small>'+({video:"Piste vidéo",audio:"Piste musique",voice:"Piste voix"}[c.track])+'</small></div><label>Début (s)<input type="number" min="0" max="7200" value="'+Number(c.start||0)+'" data-clip-field="start" data-clip-id="'+esc(c.id)+'"></label><label>Durée (s)<input type="number" min="1" max="7200" value="'+Number(c.duration||1)+'" data-clip-field="duration" data-clip-id="'+esc(c.id)+'"></label><label>Début source (s)<input type="number" min="0" max="7200" value="'+Number(c.trimIn||0)+'" data-clip-field="trimIn" data-clip-id="'+esc(c.id)+'"></label><label>Volume (%)<input type="number" min="0" max="200" value="'+Number(c.volume??100)+'" data-clip-field="volume" data-clip-id="'+esc(c.id)+'"></label>'+(c.track==="video"?'<label>Titre à l’écran<input type="text" maxlength="90" value="'+esc(c.title||"")+'" placeholder="Titre de la scène" data-clip-field="title" data-clip-id="'+esc(c.id)+'"></label><label>Sous-titre<input type="text" maxlength="160" value="'+esc(c.subtitle||"")+'" placeholder="Texte complémentaire" data-clip-field="subtitle" data-clip-id="'+esc(c.id)+'"></label><label>Transition<select data-clip-field="transition" data-clip-id="'+esc(c.id)+'"><option value="none" '+(c.transition!=="fade"?"selected":"")+'>Aucune</option><option value="fade" '+(c.transition==="fade"?"selected":"")+'>Fondu d’entrée et de sortie</option></select></label>':"")+'<div class="clip-actions">'+(c.assetId?'<button type="button" data-preview-clip="'+esc(c.id)+'">▶ Aperçu</button>':"")+'<button type="button" class="danger" data-delete-clip="'+esc(c.id)+'">Retirer</button></div></article>').join(""):'<div class="scene-empty">Aucun clip dans la timeline. Choisissez une source ci-dessus.</div>';
+ $("#timelineClipList").innerHTML=clips.length?clips.map(c=>'<article class="timeline-clip-edit"><div><b>'+esc(c.name)+'</b><small>'+({video:"Piste vidéo",audio:"Piste musique",voice:"Piste voix"}[c.track])+'</small></div><label>Début (s)<input type="number" min="0" max="7200" value="'+Number(c.start||0)+'" data-clip-field="start" data-clip-id="'+esc(c.id)+'"></label><label>Durée (s)<input type="number" min="1" max="7200" value="'+Number(c.duration||1)+'" data-clip-field="duration" data-clip-id="'+esc(c.id)+'"></label><label>Début source (s)<input type="number" min="0" max="7200" value="'+Number(c.trimIn||0)+'" data-clip-field="trimIn" data-clip-id="'+esc(c.id)+'"></label><label>Volume (%)<input type="number" min="0" max="200" value="'+Number(c.volume??100)+'" data-clip-field="volume" data-clip-id="'+esc(c.id)+'"></label>'+(c.track==="video"?'<label>Titre à l’écran<input type="text" maxlength="90" value="'+esc(c.title||"")+'" placeholder="Titre de la scène" data-clip-field="title" data-clip-id="'+esc(c.id)+'"></label><label>Sous-titre<input type="text" maxlength="160" value="'+esc(c.subtitle||"")+'" placeholder="Texte complémentaire" data-clip-field="subtitle" data-clip-id="'+esc(c.id)+'"></label><label>Sous-titres synchronisés<textarea rows="3" maxlength="1600" placeholder="00:02|Bonjour !&#10;00:05|Bienvenue dans notre histoire." data-clip-field="captions" data-clip-id="'+esc(c.id)+'">'+esc(c.captions||"")+'</textarea></label><label>Transition<select data-clip-field="transition" data-clip-id="'+esc(c.id)+'"><option value="none" '+(c.transition!=="fade"?"selected":"")+'>Aucune</option><option value="fade" '+(c.transition==="fade"?"selected":"")+'>Fondu d’entrée et de sortie</option></select></label>':"")+'<div class="clip-actions">'+(c.assetId?'<button type="button" data-preview-clip="'+esc(c.id)+'">▶ Aperçu</button>':"")+'<button type="button" class="danger" data-delete-clip="'+esc(c.id)+'">Retirer</button></div></article>').join(""):'<div class="scene-empty">Aucun clip dans la timeline. Choisissez une source ci-dessus.</div>';
 }
 
 let timelineRun={playing:false,raf:0,anchor:0,base:0,nodes:new Map(),urls:new Map(),videoClip:null};
@@ -197,6 +197,26 @@ function drawClipFade(ctx,canvas,clip,t){
  if(opacity<=0)return;
  ctx.save();ctx.globalAlpha=opacity;ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
 }
+function drawTimedCaptions(ctx,canvas,clip,t){
+ if(!clip||!clip.captions)return;
+ const local=t-Number(clip.start||0),lines=String(clip.captions).split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ const cues=lines.map(line=>{
+  const match=line.match(/^(\d{1,2}):([0-5]\d)\s*\|\s*(.+)$/)||line.match(/^(\d+(?:\.\d+)?)\s*\|\s*(.+)$/);
+  if(!match)return null;
+  const seconds=match.length===4?Number(match[1])*60+Number(match[2]):Number(match[1]);
+  const text=match.length===4?match[3]:match[2];
+  return Number.isFinite(seconds)?{time:seconds,text}:null;
+ }).filter(Boolean).sort((a,b)=>a.time-b.time);
+ const index=cues.findIndex((cue,i)=>local>=cue.time&&local<(cues[i+1]?.time??cue.time+4));
+ if(index<0)return;
+ const words=cues[index].text.split(/\s+/),wrapped=[];let line="";
+ ctx.font="600 28px Arial";
+ for(const word of words){const next=line?line+" "+word:word;if(ctx.measureText(next).width>canvas.width-180&&line){wrapped.push(line);line=word}else line=next}
+ if(line)wrapped.push(line);
+ const shown=wrapped.slice(0,2),lineHeight=38,padX=30,padY=18,width=Math.min(canvas.width-80,Math.max(...shown.map(x=>ctx.measureText(x).width))+padX*2),height=shown.length*lineHeight+padY*2,x=(canvas.width-width)/2,y=canvas.height-52-height;
+ ctx.save();ctx.fillStyle="rgba(3,10,18,.82)";ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,width,height,12);else ctx.rect(x,y,width,height);ctx.fill();
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";shown.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+padY+lineHeight*(i+.5),canvas.width-120));ctx.restore();
+}
 function drawClipTitles(ctx,canvas,clip,t){
  if(!clip)return;
  const elapsed=t-Number(clip.start||0),remaining=Number(clip.duration||1)-elapsed;
@@ -261,6 +281,7 @@ async function exportTimelineVideo(){
     renderTextCard(ctx,canvas,scene?.title||activeVideo?.name||active.name,scene?.description||active.brief,t);
    }
    if(activeVideo)drawClipTitles(ctx,canvas,activeVideo,t);
+   if(activeVideo)drawTimedCaptions(ctx,canvas,activeVideo,t);
    if(activeVideo)drawClipFade(ctx,canvas,activeVideo,t);
    for(const {clip,node} of [...media.values()].filter(x=>x.clip.track==="audio"||x.clip.track==="voice")){
     const local=t-Number(clip.start||0),inside=local>=0&&local<Number(clip.duration||1);
@@ -300,7 +321,7 @@ $("#timelineClipForm").addEventListener("submit",async e=>{
 $("#timelineClipList").addEventListener("change",e=>{
  const field=e.target.dataset.clipField,id=e.target.dataset.clipId;if(!field||!active)return;
  const clip=ensureTimeline(active).find(c=>c.id===id);if(!clip)return;
- if(["title","subtitle"].includes(field)){clip[field]=e.target.value.slice(0,field==="title"?90:160)}
+ if(["title","subtitle","captions"].includes(field)){clip[field]=e.target.value.slice(0,field==="title"?90:field==="subtitle"?160:1600)}
  else if(field==="transition"){clip.transition=e.target.value==="fade"?"fade":"none"}
  else{const limits={start:[0,7200],duration:[1,7200],trimIn:[0,7200],volume:[0,200]},[min,max]=limits[field];clip[field]=Math.max(min,Math.min(max,Number(e.target.value)||0))}
  save();renderTimelineEditor();
