@@ -361,6 +361,7 @@ model AuditLog {
   createdAt      DateTime      @default(now())
 
   @@index([organizationId, createdAt])
+  @@index([organizationId, createdAt, id])
   @@index([organizationId, entityType, entityId])
 }
 
