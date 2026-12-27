@@ -46,6 +46,9 @@ export async function GET(request: Request) {
     const rawBefore = url.searchParams.get("before");
     const beforeId = url.searchParams.get("beforeId");
     let before: Date | undefined;
+    if ((rawBefore === null) !== (beforeId === null)) {
+      return NextResponse.json({ error: "INVALID_CURSOR" }, { status: 400 });
+    }
     if (rawBefore !== null) {
       before = new Date(rawBefore);
       if (!Number.isFinite(before.getTime()) || !beforeId || beforeId.length > 64) {
