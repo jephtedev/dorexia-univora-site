@@ -54,7 +54,7 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 
 ## Rendu vidéo local — première version
 - Un moteur de rendu navigateur expérimental assemble les clips de la timeline sur une toile vidéo 1280 × 720 à 30 images/s.
-- Le navigateur enregistre le flux avec MediaRecorder et télécharge un fichier WebM; les pistes audio/voix sont mixées localement lorsque Web Audio est disponible.
+- Le navigateur enregistre le flux avec MediaRecorder et télécharge un fichier WebM; les pistes audio/voix et le son intégré aux clips vidéo sont mixés localement lorsque Web Audio est disponible.
 - Les médias restent sur l'appareil. Le rendu s'effectue en temps réel : la page doit rester ouverte jusqu'à la fin.
 - Ce rendu ne produit pas de MP4 et ne remplace pas encore un moteur de montage professionnel. Les scènes sans média visuel sont représentées par des cartons de titre simples.
 - Compatibilité variable selon navigateur, mémoire, codecs et capacités de l'appareil; tester sur ordinateur, tablette et mobile avant toute utilisation de production.
