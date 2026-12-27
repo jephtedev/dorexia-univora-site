@@ -6,6 +6,7 @@ import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
 import { normalizeEmail } from "@/lib/auth/validation";
 import { prisma } from "@/lib/db/prisma";
+import { LOGIN_FAILURE_ALERT_THRESHOLD, LOGIN_FAILURE_WINDOW_MS, shouldRaiseLoginAlert } from "@/lib/security/login-detection";
 
 export const runtime = "nodejs";
 
@@ -71,6 +72,51 @@ export async function POST(request: Request) {
       : false;
 
     if (!user || !passwordMatches || !user.emailVerified) {
+      // Log failed attempts only against organizations already associated with this account.
+      // Never store the attempted email, IP address, password or session material.
+      if (user && user.memberships.length > 0) {
+        const now = new Date();
+        const windowStart = new Date(now.getTime() - LOGIN_FAILURE_WINDOW_MS);
+        for (const { organizationId } of user.memberships) {
+          await prisma.auditLog.create({
+            data: {
+              organizationId,
+              action: "auth.login_failed",
+              entityType: "auth",
+              metadata: { method: "password", outcome: "failure", reason: "invalid_credentials" },
+            },
+          });
+
+          const recentFailures = await prisma.auditLog.count({
+            where: {
+              organizationId,
+              action: "auth.login_failed",
+              createdAt: { gte: windowStart },
+            },
+          });
+          if (shouldRaiseLoginAlert(recentFailures, false)) {
+            const alertLimit = await consumeRateLimit(
+              `security-login-alert:${organizationId}`,
+              1,
+              LOGIN_FAILURE_WINDOW_MS,
+            );
+            if (alertLimit.allowed) {
+              await prisma.auditLog.create({
+                data: {
+                  organizationId,
+                  action: "auth.login_suspicious",
+                  entityType: "security",
+                  metadata: {
+                    method: "password",
+                    outcome: "alert",
+                    reason: "repeated_failed_logins",
+                  },
+                },
+              });
+            }
+          }
+        }
+      }
       return NextResponse.json(INVALID_CREDENTIALS, { status: 401 });
     }
 
