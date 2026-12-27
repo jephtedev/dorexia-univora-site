@@ -26,6 +26,9 @@
 
   const ACTION_BUTTONS = new Set([
     "timelineRender",
+    "exportProject",
+    "composeMusic",
+    "downloadMusic",
     "renderPoster",
     "downloadPoster",
     "speakText"
@@ -81,7 +84,8 @@
         '<span class="editorial-policy-mark">✦</span>' +
         '<div><strong>Notre charte de création</strong>' +
         '<p>Des œuvres éducatives, familiales et positives. Horreur, nudité, pornographie, contenu sexuel et films ou séries centrés sur la guerre sont exclus.</p>' +
-        '<small>Créer pour instruire, inspirer et faire grandir l’humanité.</small></div>';
+        '<small>Créer pour instruire, inspirer et faire grandir l’humanité.</small>' +
+        '<small style="display:block;margin-top:7px;color:#aebdcb">Les médias importés restent à contrôler manuellement dans cette version.</small></div>';
       home.insertAdjacentElement("afterend", notice);
     }
 
