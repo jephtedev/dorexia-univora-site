@@ -49,3 +49,5 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Tableau de suivi par projet : concept, scénario/composition, storyboard, médias, montage/arrangement, son/voix/musique et contrôle qualité/export. Les étapes sont cochables et sauvegardées localement.
 - Modernisation des boutons, états actifs, survols, focus clavier, cartes et prise en compte de la préférence de mouvement réduit.
 - Ces outils organisent et préparent la production ; ils ne remplacent pas encore un moteur de génération vidéo IA ni un export MP4 final.
+
+- Gestion des séries : ajout et suppression d'épisodes avec saison, titre, résumé et objectif éducatif, conservés dans le projet local.
