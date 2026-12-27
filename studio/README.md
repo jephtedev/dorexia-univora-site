@@ -58,3 +58,9 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Les médias restent sur l'appareil. Le rendu s'effectue en temps réel : la page doit rester ouverte jusqu'à la fin.
 - Ce rendu ne produit pas de MP4 et ne remplace pas encore un moteur de montage professionnel. Les scènes sans média visuel sont représentées par des cartons de titre simples.
 - Compatibilité variable selon navigateur, mémoire, codecs et capacités de l'appareil; tester sur ordinateur, tablette et mobile avant toute utilisation de production.
+
+## Habillage cinématographique des clips
+- Chaque clip vidéo peut recevoir un titre et un sous-titre superposés au rendu.
+- Transition de fondu d’entrée et de sortie, appliquée sur 0,8 seconde.
+- Les paramètres d’habillage sont conservés avec le projet local et éditables clip par clip.
+- Le fondu est appliqué au rendu vidéo exporté; il ne s’agit pas encore d’un système de transitions entre deux plans ni d’un éditeur de sous-titres synchronisés mot à mot.
