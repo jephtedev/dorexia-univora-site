@@ -99,3 +99,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* Habillage et transitions des clips */
 .editor-note{display:flex;gap:10px;align-items:center;margin:14px 0 8px;padding:12px 14px;border:1px solid #66572f;border-radius:10px;background:linear-gradient(110deg,#172f49,#102239);font-size:10px;color:#c4d0dc}.editor-note b{color:#e7ce7c;white-space:nowrap}.editor-note span{line-height:1.5}.timeline-clip-edit label:has(select[data-clip-field="transition"]){min-width:130px}.timeline-clip-edit input[data-clip-field="title"],.timeline-clip-edit input[data-clip-field="subtitle"]{min-width:130px}.timeline-clip-edit select[data-clip-field="transition"]{width:100%;background:#0b1b2e;border:1px solid #30465e;border-radius:6px;padding:9px;color:#edf2f7;font-size:10px}@media(max-width:900px){.editor-note{align-items:flex-start;flex-direction:column}}
+
+/* Éditeur de sous-titres synchronisés */
+.timeline-clip-edit textarea[data-clip-field="captions"]{grid-column:1/-1;width:100%;min-height:76px;resize:vertical;background:#0b1b2e;border:1px solid #30465e;border-radius:6px;padding:9px;color:#edf2f7;font:10px/1.6 ui-monospace,monospace}
+.timeline-clip-edit label:has(textarea[data-clip-field="captions"]){grid-column:1/-1}
