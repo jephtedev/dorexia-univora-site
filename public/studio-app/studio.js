@@ -190,6 +190,13 @@ function renderTextCard(ctx,canvas,title,subtitle,second){
  ctx.fillStyle="#d9e3ef";ctx.font="24px Arial";const detail=String(subtitle||"").slice(0,110);ctx.fillText(detail,64,Math.min(canvas.height-75,y+65));
  ctx.fillStyle="#d4af37";ctx.font="18px Arial";ctx.fillText(fmtTime(second),canvas.width-130,canvas.height-35);
 }
+function drawClipFade(ctx,canvas,clip,t){
+ if(!clip||clip.transition!=="fade")return;
+ const elapsed=t-Number(clip.start||0),remaining=Number(clip.duration||1)-elapsed;
+ const opacity=1-Math.min(1,Math.max(0,elapsed/.8),Math.max(0,remaining/.8));
+ if(opacity<=0)return;
+ ctx.save();ctx.globalAlpha=opacity;ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
+}
 function drawClipTitles(ctx,canvas,clip,t){
  if(!clip)return;
  const elapsed=t-Number(clip.start||0),remaining=Number(clip.duration||1)-elapsed;
@@ -254,6 +261,7 @@ async function exportTimelineVideo(){
     renderTextCard(ctx,canvas,scene?.title||activeVideo?.name||active.name,scene?.description||active.brief,t);
    }
    if(activeVideo)drawClipTitles(ctx,canvas,activeVideo,t);
+   if(activeVideo)drawClipFade(ctx,canvas,activeVideo,t);
    for(const {clip,node} of [...media.values()].filter(x=>x.clip.track==="audio"||x.clip.track==="voice")){
     const local=t-Number(clip.start||0),inside=local>=0&&local<Number(clip.duration||1);
     if(inside){const wanted=Number(clip.trimIn||0)+local;if(Math.abs(node.currentTime-wanted)>.45){try{node.currentTime=wanted}catch(e){}}node.volume=1;if(node.paused)try{await node.play()}catch(e){}}
