@@ -86,6 +86,12 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
 
   useEffect(() => { void refresh(); }, [refresh]);
 
+  // Poll the protected audit endpoint while an administrator keeps the dashboard open.
+  useEffect(() => {
+    const timer = window.setInterval(() => { void refresh(); }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
   if (organizations.length === 0) return null;
 
   return <section className="card" aria-labelledby="sentinelle-title" style={{ marginTop: 24 }}>
@@ -108,12 +114,13 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
     </label>}
 
     {error && <p role="alert" className="form-note">{error}</p>}
+    {!error && items.some((item) => item.action === "auth.login_suspicious") && <div role="status" style={{ marginTop: 14, padding: 14, borderRadius: 12, border: "1px solid rgba(234, 179, 8, .55)", background: "rgba(234, 179, 8, .08)" }}><strong>Activité nécessitant une attention</strong><p className="muted" style={{ margin: "6px 0 0" }}>Sentinelle a enregistré une série de tentatives de connexion échouées. Consultez les événements ci-dessous.</p></div>}
     {!error && !loading && items.length === 0 && <p className="muted">Aucun événement de sécurité enregistré pour le moment.</p>}
     {loading && <p className="muted" aria-live="polite">Chargement du journal…</p>}
     <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
-      {items.map((item) => <article key={item.id} style={{ border: "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: 14 }}>
+      {items.map((item) => <article key={item.id} style={{ border: item.action === "auth.login_suspicious" ? "1px solid rgba(234, 179, 8, .65)" : "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-          <strong>{item.action}</strong>
+          <strong>{item.action === "auth.login_suspicious" ? "⚠ ALERTE · Connexions suspectes" : item.action === "auth.login_failed" ? "Échec de connexion" : item.action}</strong>
           <time className="muted" dateTime={item.createdAt}>{new Intl.DateTimeFormat("fr-CD", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}</time>
         </div>
         <p className="muted" style={{ margin: "6px 0 0" }}>
@@ -126,6 +133,6 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
         {loading ? "Chargement…" : "Charger les événements précédents"}
       </button>
     </div>}
-    <p className="form-note" style={{ marginTop: 14 }}>Les journaux sont chargés par pages de 20 événements. Les alertes en temps réel et les autres catégories d’événements restent en développement.</p>
+    <p className="form-note" style={{ marginTop: 14 }}>Actualisation automatique toutes les 60 secondes pendant que ce tableau de bord reste ouvert. Les notifications push et la surveillance des autres événements restent en développement.</p>
   </section>;
 }
