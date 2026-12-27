@@ -58,7 +58,12 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findUnique({
       where: { email },
-      select: { id: true, passwordHash: true, emailVerified: true },
+      select: {
+        id: true,
+        passwordHash: true,
+        emailVerified: true,
+        memberships: { select: { organizationId: true } },
+      },
     });
 
     const passwordMatches = user?.passwordHash
@@ -67,6 +72,21 @@ export async function POST(request: Request) {
 
     if (!user || !passwordMatches || !user.emailVerified) {
       return NextResponse.json(INVALID_CREDENTIALS, { status: 401 });
+    }
+
+    // Record the successful authentication without storing the email, IP, password or session token.
+    // If audit persistence fails, do not create a session that cannot be accounted for.
+    if (user.memberships.length > 0) {
+      await prisma.auditLog.createMany({
+        data: user.memberships.map(({ organizationId }) => ({
+          organizationId,
+          userId: user.id,
+          action: "auth.login",
+          entityType: "user",
+          entityId: user.id,
+          metadata: { method: "password", outcome: "success" },
+        })),
+      });
     }
 
     await createSession(user.id);
