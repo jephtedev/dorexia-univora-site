@@ -60,6 +60,11 @@ export async function POST(request: Request) {
       message: "Le moteur de génération musicale n'est pas encore activé. Aucune tâche ni dépense n'a été créée.",
       generationEnabled: false,
     }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({
+      error: "GENERATION_PIPELINE_NOT_READY",
+      message: "Le fournisseur est enregistré, mais la file de production, le stockage privé et le consentement tarifaire ne sont pas encore prêts. Aucune tâche ni dépense n'a été créée.",
+      generationEnabled: false,
+    }, { status: 503, headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "SERVICE_UNAVAILABLE", message: "Service temporairement indisponible." }, { status: 503 });
   }
