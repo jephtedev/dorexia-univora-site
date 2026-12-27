@@ -4,6 +4,7 @@ import { isSameOriginRequest } from "@/lib/auth/origin";
 import { readJsonBody } from "@/lib/auth/request-body";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { findMusicPolicyViolation, validateMusicBrief } from "@/lib/music/brief";
+import { getMusicProvider } from "@/lib/music/provider";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,9 +52,10 @@ export async function POST(request: Request) {
       }, { status: 422 });
     }
 
-    // Fail closed until the selected provider, persistent queue, private media storage,
+    const provider = getMusicProvider();
+    // Fail closed until a concrete provider, persistent queue, private media storage,
     // quotas and explicit per-generation cost approval are implemented.
-    return NextResponse.json({
+    if (!provider) return NextResponse.json({
       error: "MUSIC_PROVIDER_NOT_CONFIGURED",
       message: "Le moteur de génération musicale n'est pas encore activé. Aucune tâche ni dépense n'a été créée.",
       generationEnabled: false,
