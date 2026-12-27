@@ -26,6 +26,7 @@ test("accepts instrumental and strips vocal fields", () => {
   assert.equal(result.ok, true);
   assert.equal(result.value.vocalStyle, null);
   assert.equal(result.value.lyrics, "");
+  assert.equal(validateMusicBrief({ ...valid, mode: "instrumental", language: "instrumental", vocalStyle: null }).ok, true);
 });
 
 test("rejects duration and invalid mode", () => {
