@@ -103,3 +103,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Éditeur de sous-titres synchronisés */
 .timeline-clip-edit textarea[data-clip-field="captions"]{grid-column:1/-1;width:100%;min-height:76px;resize:vertical;background:#0b1b2e;border:1px solid #30465e;border-radius:6px;padding:9px;color:#edf2f7;font:10px/1.6 ui-monospace,monospace}
 .timeline-clip-edit label:has(textarea[data-clip-field="captions"]){grid-column:1/-1}
+
+/* Contrôles d'étalonnage visuel par clip */
+.timeline-clip-edit select[data-clip-field="visualFilter"]{width:100%;background:#0b1b2e;border:1px solid #30465e;border-radius:6px;padding:9px;color:#edf2f7;font-size:10px}
