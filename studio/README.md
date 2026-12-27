@@ -81,6 +81,6 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 ## Charte éditoriale DORÉXIA UNIVORA™
 - UNIVORA Studio est réservé aux créations éducatives, familiales, positives et constructives qui transmettent des leçons utiles à la société.
 - Sont exclus : les films et séries d’horreur, la nudité, la pornographie, les contenus à caractère sexuel, ainsi que les films et séries centrés sur la guerre.
-- Une garde éditoriale locale vérifie les textes saisis dans les projets, épisodes et scènes, ainsi que les actions de narration, d’affiche et de rendu vidéo. Lorsqu’un terme interdit est détecté, l’action concernée est bloquée et un rappel de la charte s’affiche.
-- Cette première garde repose sur des règles lexicales locales : elle n’est pas une modération sémantique exhaustive et devra être renforcée avant toute connexion à des générateurs externes.
+- Une garde éditoriale locale vérifie les textes saisis dans les projets, épisodes et scènes, ainsi que les actions de narration, d’affiche, de musique, d’export et de rendu vidéo. Lorsqu’un terme interdit est détecté, l’action concernée est bloquée et un rappel de la charte s’affiche.
+- Cette première garde repose sur des règles lexicales locales : elle n’est pas une modération sémantique exhaustive. Les médias importés (images, vidéos et sons) doivent encore être contrôlés manuellement; une analyse automatique des fichiers sera nécessaire avant une production ouverte au public.
 - Aucun service distant, abonnement ou crédit de génération n’est utilisé par cette fonctionnalité.
