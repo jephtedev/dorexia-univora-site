@@ -94,3 +94,13 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Aucun moteur de génération musicale distant n’est connecté dans cette étape. Le panneau indique explicitement cette limite.
 - Architecture à venir : API serveur authentifiée, validation éditoriale, adaptateur fournisseur indépendant, suivi de tâche, stockage sécurisé des fichiers audio, quotas et consentement avant toute dépense. Les clés des fournisseurs ne doivent jamais être exposées dans le navigateur.
 - Toute génération payante, activation d’abonnement ou consommation de crédits exige une validation explicite distincte.
+
+## UNIVORA Music — fondation serveur
+- La page UNIVORA Music propose deux briefs : chanson complète avec voix chantées et instrumental sans voix.
+- Les briefs sont sauvegardés localement et exportables en JSON depuis l'atelier.
+- API Next.js intégrée au site : `GET /api/music/capabilities` et `POST /api/music/generations`.
+- La route de génération utilise la session serveur existante `univora_business_session`, exige une adresse e-mail vérifiée, contrôle l'origine, limite les requêtes par utilisateur via PostgreSQL, valide les paramètres et applique une première vérification de la charte.
+- Tant qu'aucun fournisseur musical n'est configuré, l'API répond explicitement `503 MUSIC_PROVIDER_NOT_CONFIGURED`. Aucune tâche audio, aucun paiement et aucun crédit ne sont déclenchés.
+- Le statut du moteur dans l'interface vérifie la disponibilité de l'API de capacités sur le même domaine. Sur une version statique Wix sans cette API, le message de repli reste affiché.
+- Avant toute vraie génération : intégrer un adaptateur fournisseur côté serveur, une file de tâches persistante, le stockage privé des audios, les quotas, l'estimation des coûts et un consentement explicite par génération. Ajouter une modération sémantique au filtre lexical.
+- Les tests de validation musicale sont inclus dans la commande racine `npm test`.
