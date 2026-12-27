@@ -95,7 +95,7 @@ async function renderTimelineEditor(){
   const blocks=rows.map(c=>'<div class="timeline-block '+track+'" style="left:'+Math.min(99,Math.max(0,Number(c.start)||0)/total*100)+'%;width:'+Math.max(3,Math.min(100,(Number(c.duration)||1)/total*100))+'%" title="'+esc(c.name)+'"><b>'+esc(c.name)+'</b><small>'+Number(c.start||0)+'s · '+Number(c.duration||1)+'s</small></div>').join("");
   return '<div class="timeline-lane"><div class="lane-label">'+({video:"VIDÉO",audio:"MUSIQUE",voice:"VOIX"}[track])+'</div><div class="lane-track" style="min-width:'+Math.max(100,total*5)+'px"><div class="lane-ruler">0 s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/4)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/2)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total*.75)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total)+' s</div>'+blocks+'</div></div>';
  }).join("");
- $("#timelineClipList").innerHTML=clips.length?clips.map(c=>'<article class="timeline-clip-edit"><div><b>'+esc(c.name)+'</b><small>'+({video:"Piste vidéo",audio:"Piste musique",voice:"Piste voix"}[c.track])+'</small></div><label>Début (s)<input type="number" min="0" max="7200" value="'+Number(c.start||0)+'" data-clip-field="start" data-clip-id="'+esc(c.id)+'"></label><label>Durée (s)<input type="number" min="1" max="7200" value="'+Number(c.duration||1)+'" data-clip-field="duration" data-clip-id="'+esc(c.id)+'"></label><label>Début source (s)<input type="number" min="0" max="7200" value="'+Number(c.trimIn||0)+'" data-clip-field="trimIn" data-clip-id="'+esc(c.id)+'"></label><label>Volume (%)<input type="number" min="0" max="200" value="'+Number(c.volume??100)+'" data-clip-field="volume" data-clip-id="'+esc(c.id)+'"></label><div class="clip-actions">'+(c.assetId?'<button type="button" data-preview-clip="'+esc(c.id)+'">▶ Aperçu</button>':"")+'<button type="button" class="danger" data-delete-clip="'+esc(c.id)+'">Retirer</button></div></article>').join(""):'<div class="scene-empty">Aucun clip dans la timeline. Choisissez une source ci-dessus.</div>';
+ $("#timelineClipList").innerHTML=clips.length?clips.map(c=>'<article class="timeline-clip-edit"><div><b>'+esc(c.name)+'</b><small>'+({video:"Piste vidéo",audio:"Piste musique",voice:"Piste voix"}[c.track])+'</small></div><label>Début (s)<input type="number" min="0" max="7200" value="'+Number(c.start||0)+'" data-clip-field="start" data-clip-id="'+esc(c.id)+'"></label><label>Durée (s)<input type="number" min="1" max="7200" value="'+Number(c.duration||1)+'" data-clip-field="duration" data-clip-id="'+esc(c.id)+'"></label><label>Début source (s)<input type="number" min="0" max="7200" value="'+Number(c.trimIn||0)+'" data-clip-field="trimIn" data-clip-id="'+esc(c.id)+'"></label><label>Volume (%)<input type="number" min="0" max="200" value="'+Number(c.volume??100)+'" data-clip-field="volume" data-clip-id="'+esc(c.id)+'"></label>'+(c.track==="video"?'<label>Titre à l’écran<input type="text" maxlength="90" value="'+esc(c.title||"")+'" placeholder="Titre de la scène" data-clip-field="title" data-clip-id="'+esc(c.id)+'"></label><label>Sous-titre<input type="text" maxlength="160" value="'+esc(c.subtitle||"")+'" placeholder="Texte complémentaire" data-clip-field="subtitle" data-clip-id="'+esc(c.id)+'"></label><label>Transition<select data-clip-field="transition" data-clip-id="'+esc(c.id)+'"><option value="none" '+(c.transition!=="fade"?"selected":"")+'>Aucune</option><option value="fade" '+(c.transition==="fade"?"selected":"")+'>Fondu d’entrée et de sortie</option></select></label>':"")+'<div class="clip-actions">'+(c.assetId?'<button type="button" data-preview-clip="'+esc(c.id)+'">▶ Aperçu</button>':"")+'<button type="button" class="danger" data-delete-clip="'+esc(c.id)+'">Retirer</button></div></article>').join(""):'<div class="scene-empty">Aucun clip dans la timeline. Choisissez une source ci-dessus.</div>';
 }
 
 let timelineRun={playing:false,raf:0,anchor:0,base:0,nodes:new Map(),urls:new Map(),videoClip:null};
@@ -190,6 +190,18 @@ function renderTextCard(ctx,canvas,title,subtitle,second){
  ctx.fillStyle="#d9e3ef";ctx.font="24px Arial";const detail=String(subtitle||"").slice(0,110);ctx.fillText(detail,64,Math.min(canvas.height-75,y+65));
  ctx.fillStyle="#d4af37";ctx.font="18px Arial";ctx.fillText(fmtTime(second),canvas.width-130,canvas.height-35);
 }
+function drawClipTitles(ctx,canvas,clip,t){
+ if(!clip)return;
+ const elapsed=t-Number(clip.start||0),remaining=Number(clip.duration||1)-elapsed;
+ const fade=clip.transition==="fade"?Math.min(1,Math.max(0,elapsed/.8),Math.max(0,remaining/.8)):1;
+ ctx.save();ctx.globalAlpha=fade;
+ const title=String(clip.title||"").trim(),subtitle=String(clip.subtitle||"").trim();
+ if(title||subtitle){const base=canvas.height-86;ctx.fillStyle="rgba(4,12,22,.62)";ctx.fillRect(0,canvas.height-164,canvas.width,164);
+ ctx.textAlign="left";ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillStyle="#fff";
+ if(title){ctx.font="700 38px Arial";ctx.fillText(title.slice(0,90),58,base)}
+ if(subtitle){ctx.font="24px Arial";ctx.fillStyle="#e6d9ad";ctx.fillText(subtitle.slice(0,160),60,title?base+43:base+4)} }
+ ctx.restore();
+}
 async function exportTimelineVideo(){
  if(!active||renderBusy)return;
  const status=$("#timelineRenderStatus"),button=$("#timelineRender");
@@ -241,6 +253,7 @@ async function exportTimelineVideo(){
     const scene=activeVideo?.sourceKind==="scene"?ensureScenes(active).find(s=>s.id===activeVideo.sourceId):null;
     renderTextCard(ctx,canvas,scene?.title||activeVideo?.name||active.name,scene?.description||active.brief,t);
    }
+   if(activeVideo)drawClipTitles(ctx,canvas,activeVideo,t);
    for(const {clip,node} of [...media.values()].filter(x=>x.clip.track==="audio"||x.clip.track==="voice")){
     const local=t-Number(clip.start||0),inside=local>=0&&local<Number(clip.duration||1);
     if(inside){const wanted=Number(clip.trimIn||0)+local;if(Math.abs(node.currentTime-wanted)>.45){try{node.currentTime=wanted}catch(e){}}node.volume=1;if(node.paused)try{await node.play()}catch(e){}}
@@ -279,8 +292,10 @@ $("#timelineClipForm").addEventListener("submit",async e=>{
 $("#timelineClipList").addEventListener("change",e=>{
  const field=e.target.dataset.clipField,id=e.target.dataset.clipId;if(!field||!active)return;
  const clip=ensureTimeline(active).find(c=>c.id===id);if(!clip)return;
- const limits={start:[0,7200],duration:[1,7200],trimIn:[0,7200],volume:[0,200]},[min,max]=limits[field];
- clip[field]=Math.max(min,Math.min(max,Number(e.target.value)||0));save();renderTimelineEditor();
+ if(["title","subtitle"].includes(field)){clip[field]=e.target.value.slice(0,field==="title"?90:160)}
+ else if(field==="transition"){clip.transition=e.target.value==="fade"?"fade":"none"}
+ else{const limits={start:[0,7200],duration:[1,7200],trimIn:[0,7200],volume:[0,200]},[min,max]=limits[field];clip[field]=Math.max(min,Math.min(max,Number(e.target.value)||0))}
+ save();renderTimelineEditor();
 });
 document.addEventListener("click",async e=>{
  const del=e.target.closest("[data-delete-clip]"),preview=e.target.closest("[data-preview-clip]");
