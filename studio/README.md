@@ -15,7 +15,7 @@ Espace de création audiovisuelle de DORÉXIA UNIVORA™.
 - Interface responsive ordinateur, tablette et mobile.
 
 ## État actuel
-Cette branche contient une première interface de prototype. Les moteurs de génération vidéo, musique, image et voix ne sont pas encore connectés. Aucun rendu IA ni export final MP4 n'est actif. La lecture synchronisée fonctionne sur les médias importés localement et dépend des formats pris en charge par le navigateur. Le stockage des projets reste local au navigateur; les fichiers médias sont stockés dans IndexedDB sur l'appareil. Les scènes et briefs sont enregistrés dans le stockage local du navigateur; les fichiers importés ne sont pas téléversés et leur sélection n'est pas encore conservée après fermeture de la session.
+Cette branche contient une première interface de prototype. Les moteurs de génération vidéo, musique, image et voix ne sont pas encore connectés. Aucun rendu IA ni export final MP4 n'est actif. La lecture synchronisée fonctionne sur les médias importés localement et dépend des formats pris en charge par le navigateur. Le stockage des projets reste local au navigateur; les fichiers médias sont conservés dans IndexedDB sur l'appareil. Aucun média n'est téléversé vers un serveur.
 
 ## Étapes suivantes
 1. Tester la lecture synchronisée sur ordinateur, tablette et mobile.
