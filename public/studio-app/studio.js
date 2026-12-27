@@ -53,7 +53,7 @@ if("speechSynthesis" in window){populateVoices();speechSynthesis.onvoiceschanged
 $("#speakText").addEventListener("click",()=>{if(!("speechSynthesis" in window)){$("#voiceStatus").textContent="La synthèse vocale n’est pas prise en charge par ce navigateur.";return}const textValue=$("#voiceText").value.trim();if(!textValue){$("#voiceStatus").textContent="Écrivez d’abord un texte à narrer.";return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(textValue),voices=speechSynthesis.getVoices(),chosen=$("#voiceChoice").value;utterance.lang="fr-FR";utterance.rate=Number($("#voiceRate").value)||1;if(chosen!==""&&voices[Number(chosen)])utterance.voice=voices[Number(chosen)];utterance.onstart=()=>$("#voiceStatus").textContent="Lecture de la narration en cours.";utterance.onend=()=>$("#voiceStatus").textContent="Narration terminée.";utterance.onerror=()=>$("#voiceStatus").textContent="La lecture vocale a rencontré un problème.";speechSynthesis.speak(utterance)});
 $("#stopSpeech").addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel();$("#voiceStatus").textContent="Lecture arrêtée."});
 const baseOpenProject=openProject;
-openProject=function(id){baseOpenProject(id);renderAssets()};
+openProject=function(id){baseOpenProject(id);renderAssets();refreshTimelineSources();renderTimelineEditor()};
 $("#media").addEventListener("change",async e=>{if(!active)return;for(const f of [...e.target.files]){try{await storeAsset(active.id,f)}catch(err){toast("Un média n’a pas pu être enregistré.")}}await renderAssets();e.target.value=""});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-remove-asset]");if(b){await removeAsset(b.dataset.removeAsset);await renderAssets();toast("Média retiré de la bibliothèque.")}});
 
@@ -77,7 +77,7 @@ async function refreshTimelineSources(){
 async function renderTimelineEditor(){
  if(!active)return;
  const clips=ensureTimeline(active),files=await listAssets(active.id).catch(()=>[]);
- const total=Math.max(30,...ensureScenes(active).reduce((n,s)=>n+Number(s.duration||0),0),...clips.map(c=>Number(c.start||0)+Number(c.duration||1)));
+ const total=Math.max(30,ensureScenes(active).reduce((n,s)=>n+Number(s.duration||0),0),...clips.map(c=>Number(c.start||0)+Number(c.duration||1)));
  const lanes=["video","audio","voice"];
  $("#timelineLanes").innerHTML=lanes.map(track=>{
   const rows=clips.filter(c=>c.track===track).sort((a,b)=>a.start-b.start);
