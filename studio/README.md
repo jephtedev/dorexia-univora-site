@@ -41,3 +41,11 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - Créateur d'affiche avec formats portrait, carré et paysage, palettes visuelles et export PNG.
 - Export du dossier de projet en JSON avec scénario et inventaire des médias.
 - Route applicative Next.js prévue sous `/studio`, avec ressources statiques isolées dans `public/studio-app`.
+
+
+## Mise à niveau — gestion de production et interface
+- Types de production détaillés : film, court métrage, série familiale éducative, série éducative, documentaire, clip musical, web-série, vidéo courte, musique originale, bande originale, podcast et campagne visuelle.
+- Métadonnées dédiées aux séries : saison, numéro d'épisode, public cible et objectif éducatif.
+- Tableau de suivi par projet : concept, scénario/composition, storyboard, médias, montage/arrangement, son/voix/musique et contrôle qualité/export. Les étapes sont cochables et sauvegardées localement.
+- Modernisation des boutons, états actifs, survols, focus clavier, cartes et prise en compte de la préférence de mouvement réduit.
+- Ces outils organisent et préparent la production ; ils ne remplacent pas encore un moteur de génération vidéo IA ni un export MP4 final.
