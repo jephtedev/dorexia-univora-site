@@ -17,7 +17,7 @@
 
 /* Éditeur multipiste UNIVORA Studio */
 .timeline-editor{margin-top:16px;padding:20px;background:#102239;border:1px solid #293f56;border-radius:13px}
-.clip-form{display:grid;grid-template-columns:1fr 1.5fr .8fr .8fr .8fr auto;gap:9px;align-items:end;margin:18px 0}
+.clip-form{display:grid;grid-template-columns:1fr 1.5fr .7fr .7fr .7fr .7fr auto;gap:9px;align-items:end;margin:18px 0}
 .clip-form label,.timeline-clip-edit label{display:grid;gap:6px;color:#bdc9d6;font-size:9px}
 .clip-form input,.clip-form select,.timeline-clip-edit input{min-width:0;width:100%;background:#0b1b2e;border:1px solid #30465e;border-radius:6px;padding:9px;color:#edf2f7;font-size:10px}
 .timeline-lanes{display:grid;gap:9px;overflow-x:auto}
@@ -31,7 +31,7 @@
 .timeline-block b,.timeline-block small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8px}
 .timeline-block small{margin-top:4px;color:#e5d28b}
 .timeline-clip-list{display:grid;gap:8px;margin-top:14px}
-.timeline-clip-edit{display:grid;grid-template-columns:minmax(110px,1.4fr repeat(3,minmax(75px,.6fr)) auto;gap:9px;align-items:center;background:#142b44;border:1px solid #304962;border-radius:8px;padding:10px}
+.timeline-clip-edit{display:grid;grid-template-columns:minmax(110px,1.4fr) repeat(3,minmax(75px,.6fr)) auto;gap:9px;align-items:center;background:#142b44;border:1px solid #304962;border-radius:8px;padding:10px}
 .timeline-clip-edit>div:first-child b,.timeline-clip-edit>div:first-child small{display:block;font-size:9px}
 .timeline-clip-edit>div:first-child small{color:#91a1b2;margin-top:4px}
 .clip-actions{display:flex;gap:5px;flex-wrap:wrap}
@@ -49,5 +49,5 @@
 .timeline-transport input{width:100%;accent-color:#d4af37}
 .timeline-transport output{font-size:10px;color:#e5d28b;font-variant-numeric:tabular-nums}
 .timeline-preview video{display:block;width:100%;max-height:420px;object-fit:contain;background:#050b13}
-.timeline-clip-edit{grid-template-columns:minmax(100px,1.2fr repeat(4,minmax(65px,.6fr)) auto}
+.timeline-clip-edit{grid-template-columns:minmax(100px,1.2fr) repeat(4,minmax(65px,.6fr)) auto}
 @media(max-width:900px){.timeline-transport{grid-template-columns:1fr 1fr}.timeline-transport label,.timeline-transport input,.timeline-transport output{grid-column:1/-1}.timeline-clip-edit{grid-template-columns:1fr 1fr}}
