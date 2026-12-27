@@ -120,7 +120,7 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
     <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
       {items.map((item) => <article key={item.id} style={{ border: item.action === "auth.login_suspicious" ? "1px solid rgba(234, 179, 8, .65)" : "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-          <strong>{item.action === "auth.login_suspicious" ? "⚠ ALERTE · Connexions suspectes" : item.action === "auth.login_failed" ? "Échec de connexion" : item.action}</strong>
+          <strong>{item.action === "auth.login_suspicious" ? "⚠ ALERTE · Connexions suspectes" : item.action === "auth.login_failed" ? "Échec de connexion" : item.action === "auth.login" ? "Connexion réussie" : item.action === "auth.logout" ? "Déconnexion" : item.action}</strong>
           <time className="muted" dateTime={item.createdAt}>{new Intl.DateTimeFormat("fr-CD", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}</time>
         </div>
         <p className="muted" style={{ margin: "6px 0 0" }}>
