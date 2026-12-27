@@ -54,6 +54,21 @@
 <div class="storyboard-panel"><div class="storyboard-title"><div><h3>Storyboard</h3><small id="sceneCount">0 scène</small></div><span class="eyebrow">ORDRE DE PRODUCTION</span></div><div id="sceneList" class="scene-list"><div class="scene-empty">Aucune scène. Ajoutez la première pour commencer votre storyboard.</div></div></div>
 </div>
 <div class="timeline-panel"><div class="storyboard-title"><div><h3>Prévisualisation de la timeline</h3><small>Durées estimées des scènes — pas encore de rendu vidéo</small></div><span class="eyebrow">MONTAGE</span></div><div id="timelineTracks" class="timeline-tracks"><div class="scene-empty">Les blocs de scènes apparaîtront ici.</div></div></div>
+<div class="timeline-editor" id="timelineEditor">
+<div class="workspace-head"><div><div class="eyebrow">ÉDITEUR MULTIPISTE</div><h2>Assembler les clips</h2><p>Placez les scènes, vidéos et sons sur des pistes avec leur position, durée et niveau sonore.</p></div><span class="pill">Montage local</span></div>
+<form id="timelineClipForm" class="clip-form">
+<div><label for="clipTrack">Piste</label><select id="clipTrack"><option value="video">Vidéo</option><option value="audio">Musique</option><option value="voice">Voix</option></select></div>
+<div><label for="clipSource">Source</label><select id="clipSource" required><option value="">Choisir une scène ou un média</option></select></div>
+<div><label for="clipStart">Position (s)</label><input id="clipStart" type="number" min="0" max="7200" value="0"></div>
+<div><label for="clipDuration">Durée (s)</label><input id="clipDuration" type="number" min="1" max="7200" value="15"></div>
+<div><label for="clipVolume">Volume (%)</label><input id="clipVolume" type="number" min="0" max="200" value="100"></div>
+<button class="gold" type="submit">＋ Ajouter à la timeline</button>
+</form>
+<div id="timelineLanes" class="timeline-lanes"><div class="scene-empty">Ajoutez des clips pour construire votre montage.</div></div>
+<div id="timelineClipList" class="timeline-clip-list"></div>
+<div id="timelinePreview" class="timeline-preview"><span>Prévisualisation média : sélectionnez un clip vidéo ou audio.</span></div>
+<p class="tool-status">Les clips et leurs réglages sont sauvegardés dans le projet sur cet appareil. Cette version prépare et organise le montage ; elle ne réalise pas encore le rendu final MP4.</p>
+</div>
 
 <div class="studio-workbench">
 <div class="workspace-head"><div><div class="eyebrow">BIBLIOTHÈQUE LOCALE</div><h2>Médias du projet</h2><p>Prévisualisez vos images, vidéos et sons importés.</p></div><span class="pill">Sur cet appareil</span></div>
