@@ -7,10 +7,13 @@ Espace de création audiovisuelle de DORÉXIA UNIVORA™.
 - Création de projets avec brief, format et langue.
 - Bibliothèque de projets locale au navigateur.
 - Import local de médias pour préparer les productions.
+- Éditeur de scénario avec scènes, lieux, descriptions visuelles, dialogues et durées.
+- Storyboard réorganisable, avec modification et suppression des scènes.
+- Prévisualisation de timeline basée sur les durées estimées.
 - Interface responsive ordinateur, tablette et mobile.
 
 ## État actuel
-Cette branche contient une première interface de prototype. Les moteurs de génération vidéo, musique, image et voix ne sont pas encore connectés. Aucun rendu IA, export final, stockage cloud, compte utilisateur ou paiement n'est actif.
+Cette branche contient une première interface de prototype. Les moteurs de génération vidéo, musique, image et voix ne sont pas encore connectés. Aucun rendu IA, export final, stockage cloud, compte utilisateur ou paiement n'est actif. Les scènes et briefs sont enregistrés dans le stockage local du navigateur; les fichiers importés ne sont pas téléversés et leur sélection n'est pas encore conservée après fermeture de la session.
 
 ## Étapes suivantes
 1. Valider l'expérience et les modules prioritaires.
