@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import LogoutButton from "../logout-button";
+import SentinellePanel from "./sentinelle-panel";
 
 export const metadata: Metadata = { title: "Mon espace — UNIVORA BUSINESS" };
 
@@ -43,6 +44,7 @@ export default async function BusinessDashboardPage() {
         </article>)}
         {user.memberships.length === 0 && <article className="card"><p>Aucune organisation n’est actuellement associée à ce compte.</p></article>}
       </div>
+      <SentinellePanel organizations={user.memberships.filter((membership) => membership.role === "OWNER" || membership.role === "ADMIN").map((membership) => ({ id: membership.organization.id, name: membership.organization.name }))} />
       <div className="card" style={{ marginTop: 24 }}>
         <h2>Prochaines étapes</h2>
         <ul className="list">
