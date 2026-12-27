@@ -207,12 +207,12 @@ async function exportTimelineVideo(){
    const file=files.find(f=>f.id===clip.assetId);if(!file)continue;
    const url=URL.createObjectURL(file.blob);urls.push(url);
    let node;
-   if(clip.track==="video"&&file.type.startsWith("video/")){node=document.createElement("video");node.muted=true;node.playsInline=true;node.preload="auto";node.src=url}
+   if(clip.track==="video"&&file.type.startsWith("video/")){node=document.createElement("video");node.muted=false;node.playsInline=true;node.preload="auto";node.src=url}
    else if(file.type.startsWith("image/")){node=new Image();node.src=url}
    else if((clip.track==="audio"||clip.track==="voice")&&file.type.startsWith("audio/")){node=new Audio(url);node.preload="auto"}
    if(!node)continue;
    media.set(clip.id,{node,file,clip});
-   if(audioContext&&audioDestination&&(clip.track==="audio"||clip.track==="voice")&&node instanceof HTMLMediaElement){
+   if(audioContext&&audioDestination&&node instanceof HTMLMediaElement&&(clip.track==="video"||clip.track==="audio"||clip.track==="voice")){
     const source=audioContext.createMediaElementSource(node),gain=audioContext.createGain();source.connect(gain);gain.connect(audioDestination);sources.push(source);gains.push({gain,clip});
    }
   }
