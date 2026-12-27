@@ -31,6 +31,20 @@
   };
   modeInputs.forEach(input => input.addEventListener("change", syncMode));
   syncMode();
+  const engineStatus = document.querySelector(".music-engine-status small");
+  if (engineStatus) {
+    fetch("/api/music/capabilities", { credentials: "same-origin", headers: { accept: "application/json" } })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!data || data.product !== "UNIVORA Music") return;
+        engineStatus.textContent = data.provider?.generationEnabled
+          ? "Moteur musical connecté. Les générations restent soumises aux droits et quotas."
+          : "API serveur disponible. Moteur IA non configuré : aucune génération ni dépense.";
+      })
+      .catch(() => {
+        // The static Wix build may not expose the Next.js API; retain the truthful fallback label.
+      });
+  }
   form.addEventListener("submit", event => {
     event.preventDefault();
     const brief = readBrief();
