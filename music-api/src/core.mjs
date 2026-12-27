@@ -77,6 +77,7 @@ export function verifyAccessToken(token, env = process.env, nowSeconds = Math.fl
     header = JSON.parse(Buffer.from(headerPart, "base64url").toString("utf8"));
     payload = JSON.parse(Buffer.from(payloadPart, "base64url").toString("utf8"));
   } catch { return null; }
+  if (!header || typeof header !== "object" || Array.isArray(header) || !payload || typeof payload !== "object" || Array.isArray(payload)) return null;
   if (header.alg !== "HS256" || header.typ !== "JWT") return null;
   const expected = createHmac("sha256", secret).update(headerPart + "." + payloadPart).digest();
   let actual;
