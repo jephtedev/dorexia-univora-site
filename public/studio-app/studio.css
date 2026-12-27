@@ -42,3 +42,12 @@
 .timeline-preview audio{width:100%}
 @media(max-width:900px){.clip-form{grid-template-columns:repeat(2,minmax(0,1fr))}.clip-form button{grid-column:1/-1}.timeline-clip-edit{grid-template-columns:1fr 1fr}.timeline-clip-edit>div:first-child,.clip-actions{grid-column:1/-1}}
 @media(max-width:520px){.timeline-editor{padding:14px}.clip-form{grid-template-columns:1fr}.clip-form button{grid-column:auto}.timeline-lane{grid-template-columns:58px minmax(0,1fr)}}
+
+/* Transport, découpage source et lecture synchronisée */
+.timeline-transport{display:grid;grid-template-columns:auto auto auto minmax(100px,1fr) auto;gap:10px;align-items:center;margin:15px 0;padding:12px;background:#0b1b2e;border:1px solid #304962;border-radius:8px}
+.timeline-transport label{font-size:9px;color:#9eafc1}
+.timeline-transport input{width:100%;accent-color:#d4af37}
+.timeline-transport output{font-size:10px;color:#e5d28b;font-variant-numeric:tabular-nums}
+.timeline-preview video{display:block;width:100%;max-height:420px;object-fit:contain;background:#050b13}
+.timeline-clip-edit{grid-template-columns:minmax(100px,1.2fr repeat(4,minmax(65px,.6fr)) auto}
+@media(max-width:900px){.timeline-transport{grid-template-columns:1fr 1fr}.timeline-transport label,.timeline-transport input,.timeline-transport output{grid-column:1/-1}.timeline-clip-edit{grid-template-columns:1fr 1fr}}
