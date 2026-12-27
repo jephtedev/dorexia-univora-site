@@ -13,6 +13,14 @@ type AuditItem = {
 };
 
 type OrganizationOption = { id: string; name: string };
+type SecuritySession = {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  status: "active" | "expired" | "revoked";
+  user: { id: string; name: string | null };
+};
 
 export default function SentinellePanel({ organizations }: { organizations: OrganizationOption[] }) {
   const [organizationId, setOrganizationId] = useState(organizations[0]?.id ?? "");
@@ -21,6 +29,10 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
   const [error, setError] = useState("");
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [nextBeforeId, setNextBeforeId] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<SecuritySession[]>([]);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [sessionsError, setSessionsError] = useState("");
+  const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!organizationId) return;
@@ -84,13 +96,69 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
     }
   }, [organizationId, nextBefore, nextBeforeId, loading]);
 
+  const loadSessions = useCallback(async () => {
+    if (!organizationId) return;
+    setSessionsLoading(true);
+    setSessionsError("");
+    try {
+      const query = new URLSearchParams({ organizationId });
+      const response = await fetch("/api/business/security/sessions?" + query.toString(), {
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setSessionsError("Impossible de consulter les sessions de cette organisation.");
+        setSessions([]);
+        return;
+      }
+      setSessions(Array.isArray(data.sessions) ? data.sessions as SecuritySession[] : []);
+    } catch {
+      setSessionsError("Sentinelle ne peut pas joindre le service des sessions.");
+      setSessions([]);
+    } finally {
+      setSessionsLoading(false);
+    }
+  }, [organizationId]);
+
+  const revokeSession = useCallback(async (sessionId: string) => {
+    if (!organizationId || revokingSessionId) return;
+    setRevokingSessionId(sessionId);
+    setSessionsError("");
+    try {
+      const response = await fetch("/api/business/security/sessions", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ organizationId, sessionId }),
+      });
+      if (!response.ok) {
+        setSessionsError(response.status === 409
+          ? "Cette session est déjà révoquée."
+          : "La révocation de cette session a échoué.");
+        return;
+      }
+      await loadSessions();
+      await refresh();
+    } catch {
+      setSessionsError("Impossible de joindre Sentinelle pour révoquer cette session.");
+    } finally {
+      setRevokingSessionId(null);
+    }
+  }, [organizationId, revokingSessionId, loadSessions, refresh]);
+
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { void loadSessions(); }, [loadSessions]);
 
   // Poll the protected audit endpoint while an administrator keeps the dashboard open.
   useEffect(() => {
-    const timer = window.setInterval(() => { void refresh(); }, 60_000);
+    const timer = window.setInterval(() => {
+      void refresh();
+      void loadSessions();
+    }, 60_000);
     return () => window.clearInterval(timer);
-  }, [refresh]);
+  }, [refresh, loadSessions]);
 
   if (organizations.length === 0) return null;
 
@@ -116,6 +184,36 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
     {error && <p role="alert" className="form-note">{error}</p>}
     {!error && items.some((item) => item.action === "auth.login_suspicious") && <div role="status" style={{ marginTop: 14, padding: 14, borderRadius: 12, border: "1px solid rgba(234, 179, 8, .55)", background: "rgba(234, 179, 8, .08)" }}><strong>Activité nécessitant une attention</strong><p className="muted" style={{ margin: "6px 0 0" }}>Sentinelle a enregistré une série de tentatives de connexion échouées. Consultez les événements ci-dessous.</p></div>}
     {!error && !loading && items.length === 0 && <p className="muted">Aucun événement de sécurité enregistré pour le moment.</p>}
+    <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid rgba(148,163,184,.22)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <div>
+          <h3 style={{ margin: 0 }}>Sessions des membres</h3>
+          <p className="muted" style={{ margin: "4px 0 0" }}>Jusqu’à 50 sessions récentes. Aucun jeton ni identifiant réseau n’est affiché.</p>
+        </div>
+        <button type="button" className="btn btn-outline" onClick={() => void loadSessions()} disabled={sessionsLoading}>
+          {sessionsLoading ? "Actualisation…" : "Actualiser les sessions"}
+        </button>
+      </div>
+      {sessionsError && <p className="form-note" role="alert">{sessionsError}</p>}
+      {sessionsLoading && <p className="muted" aria-live="polite">Chargement des sessions…</p>}
+      {!sessionsLoading && sessions.length === 0 && !sessionsError && <p className="muted">Aucune session enregistrée.</p>}
+      <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
+        {sessions.map((session) => <article key={session.id} style={{ border: "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <strong>{session.user.name || "Membre"}</strong>
+            <span className="pill">{session.status === "active" ? "Active" : session.status === "expired" ? "Expirée" : "Révoquée"}</span>
+          </div>
+          <p className="muted" style={{ margin: "6px 0" }}>
+            Créée : {new Intl.DateTimeFormat("fr-CD", { dateStyle: "medium", timeStyle: "short" }).format(new Date(session.createdAt))}
+            {" · "}Expiration : {new Intl.DateTimeFormat("fr-CD", { dateStyle: "medium", timeStyle: "short" }).format(new Date(session.expiresAt))}
+          </p>
+          {session.status === "active" && <button type="button" className="btn btn-outline" onClick={() => void revokeSession(session.id)} disabled={revokingSessionId !== null}>
+            {revokingSessionId === session.id ? "Révocation…" : "Révoquer cette session"}
+          </button>}
+        </article>)}
+      </div>
+    </div>
+
     {loading && <p className="muted" aria-live="polite">Chargement du journal…</p>}
     <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
       {items.map((item) => <article key={item.id} style={{ border: item.action === "auth.login_suspicious" ? "1px solid rgba(234, 179, 8, .65)" : "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: 14 }}>
