@@ -20,6 +20,7 @@ Règle de déploiement : aucune publication, migration de base de données, acti
 - Contrôle d'origine exact sur les endpoints sensibles qui l'utilisent.
 - Limitation de débit PostgreSQL avec identifiant haché.
 - Événements `auth.register` et `auth.login` inscrits dans `AuditLog`; l'inscription et son événement sont atomiques. Les journaux n'enregistrent ni mot de passe, ni e-mail, ni adresse IP, ni jeton de session.
+- API de consultation des journaux réservée aux rôles `OWNER` et `ADMIN` de l'organisation concernée, avec pagination, limite de débit et liste blanche des métadonnées exposées. Les autres rôles et les utilisateurs d'une autre organisation reçoivent un refus.
 - UNIVORA Music exige une session et une adresse e-mail vérifiée; corps JSON limité, validation du brief et blocage éditorial.
 - Le fournisseur musical reste désactivé; aucune génération ni dépense n'est possible.
 
@@ -83,7 +84,7 @@ La sécurité des applications mobiles doit être évaluée à l'aide d'OWASP MA
 
 - Politique CSP testée et adaptée aux domaines réels.
 - MFA et matrice de permissions propriétaire/administrateurs.
-- Étendre l'audit aux déconnexions, changements de rôles, révocations, actions administratives et événements de fichiers; définir alertes, accès au journal et rétention.
+- Étendre l'audit aux déconnexions, changements de rôles, révocations, actions administratives et événements de fichiers; définir alertes, accès au journal et rétention. L'API de lecture existe, mais l'écran d'administration Sentinelle et les alertes ne sont pas encore construits.
 - Analyse des fichiers importés et stockage privé.
 - Gestion des secrets, rotation, sauvegardes et plan d'incident.
 - Pipeline de build reproductible, SBOM, scans de dépendances et de secrets.
@@ -108,3 +109,7 @@ La sécurité des applications mobiles doit être évaluée à l'aide d'OWASP MA
 - L'audit actuellement branché couvre uniquement l'inscription et la connexion réussies; il ne constitue pas encore une traçabilité complète ni une alerte en temps réel.
 - L'ajout d'en-têtes ne remplace pas les tests de déploiement, CSP, MFA, stockage, signatures ou audit.
 
+
+## 9. Première API de consultation de l'audit
+
+Route `GET /api/business/security/audit-logs?organizationId=...` : session vérifiée obligatoire; seuls `OWNER` et `ADMIN` de l'organisation demandée peuvent lire les événements. Pagination temporelle, maximum 50 éléments par page, 120 lectures par utilisateur et par fenêtre de 15 minutes. Les métadonnées renvoyées sont limitées à `method`, `outcome` et `reason`; aucune métadonnée arbitraire n'est exposée. Les réponses sont privées et non mises en cache. Les tests de politique de rôle sont inclus dans `npm test`.
