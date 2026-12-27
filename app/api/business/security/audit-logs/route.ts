@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { canViewSecurityAudit } from "@/lib/security/audit-access";
+import { parseAuditCursor } from "@/lib/security/audit-cursor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,18 +44,14 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "INVALID_LIMIT", max: MAX_PAGE_SIZE }, { status: 400 });
     }
 
-    const rawBefore = url.searchParams.get("before");
-    const beforeId = url.searchParams.get("beforeId");
-    let before: Date | undefined;
-    if ((rawBefore === null) !== (beforeId === null)) {
+    const cursor = parseAuditCursor(
+      url.searchParams.get("before"),
+      url.searchParams.get("beforeId"),
+    );
+    if (!cursor.valid) {
       return NextResponse.json({ error: "INVALID_CURSOR" }, { status: 400 });
     }
-    if (rawBefore !== null) {
-      before = new Date(rawBefore);
-      if (!Number.isFinite(before.getTime()) || !beforeId || beforeId.length > 64) {
-        return NextResponse.json({ error: "INVALID_CURSOR" }, { status: 400 });
-      }
-    }
+    const { before, beforeId } = cursor;
 
     const events = await prisma.auditLog.findMany({
       where: {
