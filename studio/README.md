@@ -9,7 +9,7 @@ Espace de création audiovisuelle de DORÉXIA UNIVORA™.
 - Import local de médias pour préparer les productions.
 - Éditeur de scénario avec scènes, lieux, descriptions visuelles, dialogues et durées.
 - Storyboard réorganisable, avec modification et suppression des scènes.
-- Prévisualisation de timeline basée sur les durées estimées.
+- Prévisualisation de timeline basée sur les durées estimées.\n- Éditeur multipiste local : clips vidéo, musique et voix, position, durée, volume, aperçu des médias et suppression.
 - Interface responsive ordinateur, tablette et mobile.
 
 ## État actuel
