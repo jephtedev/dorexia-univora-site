@@ -77,3 +77,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:1100px){.workflow-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.workflow-board{grid-template-columns:1fr}.production-workflow{padding:14px}.gold,.ghost{min-height:42px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.series-manager{margin:18px 0 22px;padding:20px;border:1px solid #344f69;border-radius:16px;background:linear-gradient(145deg,#142d46,#0c1d30)}
+.series-manager[hidden]{display:none}
+.episode-form{display:grid;gap:11px;padding:15px;margin:12px 0;background:#0c1d30;border:1px solid #314a63;border-radius:13px}
+.episode-form label{display:block;margin-bottom:6px;color:#b5c2d0;font-size:10px;font-weight:700}
+.episode-form input,.episode-form textarea{width:100%;padding:11px;border:1px solid #344e68;border-radius:9px;background:#0a192a;color:#fff}
+.episode-form-actions{display:flex;justify-content:flex-end}
+.episode-list{display:grid;gap:9px}
+.episode-card{display:grid;grid-template-columns:75px minmax(0,1fr) auto;gap:13px;align-items:center;padding:13px;border:1px solid #334d67;border-radius:12px;background:#10243a}
+.episode-index{color:#e7ca6a;font:800 13px Manrope}
+.episode-card-body h3{font:700 13px Manrope;margin:0 0 5px}
+.episode-card-body p{font-size:11px;color:#b4c1cf;margin:0 0 5px;line-height:1.5}
+.episode-card-body small{font-size:9px;color:#d4af37}
+@media(max-width:560px){.series-manager{padding:13px}.episode-card{grid-template-columns:1fr auto}.episode-index{grid-column:1/-1}.episode-card-body{min-width:0}.episode-card .ghost{grid-column:2;grid-row:2}}
