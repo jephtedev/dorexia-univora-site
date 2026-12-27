@@ -81,6 +81,16 @@ export async function POST(request: Request) {
           expiresAt: tokenExpiresAt,
         },
       });
+      await tx.auditLog.create({
+        data: {
+          organizationId: organization.id,
+          userId: user.id,
+          action: "auth.register",
+          entityType: "user",
+          entityId: user.id,
+          metadata: { method: "password", outcome: "verification_pending" },
+        },
+      });
     });
 
     // No e-mail provider is connected yet. Expose the one-time token only in local development.
