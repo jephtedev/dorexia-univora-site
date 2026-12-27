@@ -6,7 +6,8 @@ const desc={video:"Préparez un film, un clip, une bande-annonce ou une vidéo c
 const icons={video:"▶",audio:"♫",image:"▧",voice:"◉"};
 let projects=[],active=null;
 try{projects=JSON.parse(localStorage.getItem("univora-studio-projects")||"[]")}catch(e){projects=[]}
-function save(){localStorage.setItem("univora-studio-projects",JSON.stringify(projects))}\nfunction ensureScenes(p){if(!Array.isArray(p.scenes))p.scenes=[];return p.scenes}
+function save(){localStorage.setItem("univora-studio-projects",JSON.stringify(projects))}
+function ensureScenes(p){if(!Array.isArray(p.scenes))p.scenes=[];return p.scenes}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2500)}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function card(p){return '<article class="projectcard"><div class="projecttop"><span class="kind">'+(icons[p.type]||"◇")+' &nbsp;'+(labels[p.type]||"PROJET")+'</span><small class="eyebrow">BROUILLON</small></div><h3>'+esc(p.name)+'</h3><p>'+esc(p.brief||desc[p.type]||"Projet créatif")+'</p><div class="projectfoot"><small>'+new Date(p.createdAt).toLocaleDateString("fr-FR")+'</small><button data-open="'+esc(p.id)+'">Ouvrir →</button></div></article>'}
