@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - feature/univora-business-foundation
+      - feature/univora-studio-wix-integration
 
 jobs:
   validate:
