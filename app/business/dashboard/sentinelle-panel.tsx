@@ -19,11 +19,13 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
   const [items, setItems] = useState<AuditItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!organizationId) return;
     setLoading(true);
     setError("");
+    setNextBefore(null);
     try {
       const query = new URLSearchParams({ organizationId, limit: "20" });
       const response = await fetch("/api/business/security/audit-logs?" + query.toString(), {
@@ -40,6 +42,7 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
         return;
       }
       setItems(Array.isArray(data.items) ? data.items : []);
+      setNextBefore(typeof data.nextBefore === "string" ? data.nextBefore : null);
     } catch {
       setError("Impossible de joindre Sentinelle pour le moment.");
       setItems([]);
@@ -47,6 +50,35 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
       setLoading(false);
     }
   }, [organizationId]);
+
+  const loadMore = useCallback(async () => {
+    if (!organizationId || !nextBefore || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const query = new URLSearchParams({ organizationId, limit: "20", before: nextBefore });
+      const response = await fetch("/api/business/security/audit-logs?" + query.toString(), {
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError("Impossible de charger la suite du journal de sécurité.");
+        return;
+      }
+      const page = Array.isArray(data.items) ? data.items as AuditItem[] : [];
+      setItems((current) => {
+        const known = new Set(current.map((item) => item.id));
+        return [...current, ...page.filter((item) => !known.has(item.id))];
+      });
+      setNextBefore(typeof data.nextBefore === "string" ? data.nextBefore : null);
+    } catch {
+      setError("Impossible de joindre Sentinelle pour charger la suite.");
+    } finally {
+      setLoading(false);
+    }
+  }, [organizationId, nextBefore, loading]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -85,6 +117,11 @@ export default function SentinellePanel({ organizations }: { organizations: Orga
         </p>
       </article>)}
     </div>
-    <p className="form-note" style={{ marginTop: 14 }}>Affichage des 20 événements les plus récents. Les alertes en temps réel et les autres catégories d’événements restent en développement.</p>
+    {nextBefore && <div style={{ marginTop: 16 }}>
+      <button type="button" className="btn btn-outline" onClick={() => void loadMore()} disabled={loading}>
+        {loading ? "Chargement…" : "Charger les événements précédents"}
+      </button>
+    </div>}
+    <p className="form-note" style={{ marginTop: 14 }}>Les journaux sont chargés par pages de 20 événements. Les alertes en temps réel et les autres catégories d’événements restent en développement.</p>
   </section>;
 }
