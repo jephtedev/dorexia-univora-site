@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
+import { consumeRateLimit } from "@/lib/auth/rate-limit";
 import { canViewSecurityAudit } from "@/lib/security/audit-access";
 
 export const runtime = "nodejs";
@@ -13,6 +14,14 @@ export async function GET(request: Request) {
     const user = await getCurrentUser();
     if (!user || !user.emailVerified) {
       return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+    }
+
+    const rate = await consumeRateLimit("security-audit:user:" + user.id, 120, 15 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json({ error: "RATE_LIMITED" }, {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      });
     }
 
     const url = new URL(request.url);
