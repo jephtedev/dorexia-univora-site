@@ -14,7 +14,7 @@ function card(p){return '<article class="projectcard"><div class="projecttop"><s
 function render(){ $("#recent").innerHTML=projects.slice(0,3).map(card).join("");const term=($("#search").value||"").toLowerCase(),type=$("#filter").value;const list=projects.filter(p=>(type==="all"||p.type===type)&&(p.name+" "+p.brief).toLowerCase().includes(term));$("#all").innerHTML=list.map(card).join("");$("#empty").hidden=list.length>0}
 function view(name){$$(".view").forEach(v=>v.classList.remove("active"));$("#"+name).classList.add("active");$$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#crumb").textContent=({home:"Vue d’ensemble",projects:"Mes projets",create:"Nouvelle création",detail:"Espace de production"})[name]||name;$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
 function start(type){$("#dialog").close();$("#type").value=type;$("#createTitle").textContent="Créer "+({video:"une vidéo",audio:"un projet audio",image:"un visuel",voice:"une narration"}[type]);$("#createDesc").textContent=desc[type];$("#projectForm").reset();$("#type").value=type;view("create");$("#name").focus()}
-function openProject(id){active=projects.find(p=>p.id===id);if(!active)return;ensureScenes(active);$("#detailName").textContent=active.name;$("#detailMeta").textContent=(labels[active.type]||"PROJET")+" · "+new Date(active.createdAt).toLocaleDateString("fr-FR");$("#detailBrief").textContent=active.brief||desc[active.type];$("#mediaList").innerHTML="";renderScenes();view("detail")}
+function openProject(id){stopTimelinePlayback();active=projects.find(p=>p.id===id);if(!active)return;ensureScenes(active);$("#detailName").textContent=active.name;$("#detailMeta").textContent=(labels[active.type]||"PROJET")+" · "+new Date(active.createdAt).toLocaleDateString("fr-FR");$("#detailBrief").textContent=active.brief||desc[active.type];$("#mediaList").innerHTML="";renderScenes();view("detail");refreshTimelineSources();renderTimelineEditor();setTimelineClock(0)}
 function renderScenes(){if(!active)return;const scenes=ensureScenes(active);$("#sceneCount").textContent=scenes.length+" scène"+(scenes.length>1?"s":"");$("#sceneList").innerHTML=scenes.length?scenes.map((s,i)=>'<article class="scene-card"><div class="scene-number">SCÈNE '+String(i+1).padStart(2,"0")+'</div><div class="scene-card-main"><h4>'+esc(s.title)+'</h4><small>'+esc(s.place||"Lieu à définir")+' · '+esc(s.shot||"Plan à définir")+' · '+Number(s.duration||0)+' s</small><p>'+esc(s.description||"Description à compléter")+'</p>'+(s.dialogue?'<blockquote>'+esc(s.dialogue)+'</blockquote>':"")+'</div><div class="scene-actions"><button data-scene-edit="'+esc(s.id)+'">Modifier</button><button data-scene-up="'+esc(s.id)+'" '+(i===0?'disabled':"")+' aria-label="Monter la scène">↑</button><button data-scene-down="'+esc(s.id)+'" '+(i===scenes.length-1?'disabled':"")+' aria-label="Descendre la scène">↓</button><button data-scene-delete="'+esc(s.id)+'" class="danger">Supprimer</button></div></article>').join(""):'<div class="scene-empty">Aucune scène. Ajoutez la première pour commencer votre storyboard.</div>';$("#timelineTracks").innerHTML=scenes.length?'<div class="track-label">PISTE VIDÉO · SCÈNES</div><div class="timeline-row">'+scenes.map((s,i)=>'<div class="timeline-clip" style="flex-grow:'+Math.max(1,Number(s.duration)||1)+'" title="'+esc(s.title)+'"><b>'+String(i+1).padStart(2,"0")+' · '+esc(s.title)+'</b><small>'+Number(s.duration||0)+' s</small></div>').join("")+'</div><div class="track-label audio-track">PISTE AUDIO · À CONFIGURER</div><div class="audio-placeholder">Les pistes musicales, voix et effets sonores seront ajoutés dans le module de montage.</div><div class="timeline-total">Durée estimée : '+scenes.reduce((n,s)=>n+Number(s.duration||0),0)+' secondes</div>':'<div class="scene-empty">Les blocs de scènes apparaîtront ici.</div>'}
 function resetSceneForm(){ $("#sceneForm").reset();$("#sceneId").value="";$("#sceneFormTitle").textContent="Ajouter une scène";$("#sceneSubmit").textContent="＋ Ajouter la scène";$("#sceneDuration").value=30}
 function editScene(id){const s=ensureScenes(active).find(x=>x.id===id);if(!s)return;$("#sceneId").value=s.id;$("#sceneTitle").value=s.title;$("#scenePlace").value=s.place||"";$("#sceneDescription").value=s.description||"";$("#sceneDuration").value=s.duration||30;$("#sceneShot").value=s.shot||"Plan large";$("#sceneDialogue").value=s.dialogue||"";$("#sceneFormTitle").textContent="Modifier la scène";$("#sceneSubmit").textContent="Enregistrer les modifications";$("#sceneTitle").focus()}
@@ -86,8 +86,93 @@ async function renderTimelineEditor(){
   const blocks=rows.map(c=>'<div class="timeline-block '+track+'" style="left:'+Math.min(99,Math.max(0,Number(c.start)||0)/total*100)+'%;width:'+Math.max(3,Math.min(100,(Number(c.duration)||1)/total*100))+'%" title="'+esc(c.name)+'"><b>'+esc(c.name)+'</b><small>'+Number(c.start||0)+'s · '+Number(c.duration||1)+'s</small></div>').join("");
   return '<div class="timeline-lane"><div class="lane-label">'+({video:"VIDÉO",audio:"MUSIQUE",voice:"VOIX"}[track])+'</div><div class="lane-track" style="min-width:'+Math.max(100,total*5)+'px"><div class="lane-ruler">0 s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/4)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/2)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total*.75)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total)+' s</div>'+blocks+'</div></div>';
  }).join("");
- $("#timelineClipList").innerHTML=clips.length?clips.map(c=>'<article class="timeline-clip-edit"><div><b>'+esc(c.name)+'</b><small>'+({video:"Piste vidéo",audio:"Piste musique",voice:"Piste voix"}[c.track])+'</small></div><label>Début (s)<input type="number" min="0" max="7200" value="'+Number(c.start||0)+'" data-clip-field="start" data-clip-id="'+esc(c.id)+'"></label><label>Durée (s)<input type="number" min="1" max="7200" value="'+Number(c.duration||1)+'" data-clip-field="duration" data-clip-id="'+esc(c.id)+'"></label><label>Volume (%)<input type="number" min="0" max="200" value="'+Number(c.volume??100)+'" data-clip-field="volume" data-clip-id="'+esc(c.id)+'"></label><div class="clip-actions">'+(c.assetId?'<button type="button" data-preview-clip="'+esc(c.id)+'">▶ Aperçu</button>':"")+'<button type="button" class="danger" data-delete-clip="'+esc(c.id)+'">Retirer</button></div></article>').join(""):'<div class="scene-empty">Aucun clip dans la timeline. Choisissez une source ci-dessus.</div>';
+ $("#timelineClipList").innerHTML=clips.length?clips.map(c=>'<article class="timeline-clip-edit"><div><b>'+esc(c.name)+'</b><small>'+({video:"Piste vidéo",audio:"Piste musique",voice:"Piste voix"}[c.track])+'</small></div><label>Début (s)<input type="number" min="0" max="7200" value="'+Number(c.start||0)+'" data-clip-field="start" data-clip-id="'+esc(c.id)+'"></label><label>Durée (s)<input type="number" min="1" max="7200" value="'+Number(c.duration||1)+'" data-clip-field="duration" data-clip-id="'+esc(c.id)+'"></label><label>Début source (s)<input type="number" min="0" max="7200" value="'+Number(c.trimIn||0)+'" data-clip-field="trimIn" data-clip-id="'+esc(c.id)+'"></label><label>Volume (%)<input type="number" min="0" max="200" value="'+Number(c.volume??100)+'" data-clip-field="volume" data-clip-id="'+esc(c.id)+'"></label><div class="clip-actions">'+(c.assetId?'<button type="button" data-preview-clip="'+esc(c.id)+'">▶ Aperçu</button>':"")+'<button type="button" class="danger" data-delete-clip="'+esc(c.id)+'">Retirer</button></div></article>').join(""):'<div class="scene-empty">Aucun clip dans la timeline. Choisissez une source ci-dessus.</div>';
 }
+
+let timelineRun={playing:false,raf:0,anchor:0,base:0,nodes:new Map(),urls:new Map(),videoClip:null};
+function timelineLength(){const clips=active?ensureTimeline(active):[];return Math.max(30,ensureScenes(active||{}).reduce((n,s)=>n+Number(s.duration||0),0),...clips.map(c=>Number(c.start||0)+Number(c.duration||1)))}
+function fmtTime(t){const n=Math.max(0,Math.floor(t||0));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function setTimelineClock(t){const max=timelineLength();$("#timelineSeek").max=max;$("#timelineSeek").value=Math.min(max,t);$("#timelineClock").textContent=fmtTime(t)+" / "+fmtTime(max)}
+function stopTimelinePlayback(){
+ timelineRun.playing=false;
+ if(timelineRun.raf)cancelAnimationFrame(timelineRun.raf);
+ timelineRun.raf=0;
+ for(const node of timelineRun.nodes.values()){node.pause();node.removeAttribute("src");node.load()}
+ for(const url of timelineRun.urls.values())URL.revokeObjectURL(url);
+ timelineRun.nodes.clear();timelineRun.urls.clear();timelineRun.videoClip=null;
+ $("#timelinePlay").textContent="▶ Lire la séquence";
+}
+async function prepareTimelineNodes(){
+ stopTimelinePlayback();
+ if(!active)return;
+ const clips=ensureTimeline(active),files=await listAssets(active.id).catch(()=>[]);
+ for(const clip of clips){
+  if(!clip.assetId)continue;
+  const file=files.find(x=>x.id===clip.assetId);
+  if(!file)continue;
+  const url=URL.createObjectURL(file.blob);
+  timelineRun.urls.set(clip.id,url);
+  if(clip.track==="video"&&file.type.startsWith("video/")){
+   const node=document.createElement("video");node.preload="auto";node.playsInline=true;node.src=url;timelineRun.nodes.set(clip.id,node);
+  }else if((clip.track==="audio"||clip.track==="voice")&&file.type.startsWith("audio/")){
+   const node=new Audio(url);node.preload="auto";timelineRun.nodes.set(clip.id,node);
+  }
+ }
+}
+function syncTimelineFrame(){
+ if(!timelineRun.playing||!active)return;
+ const t=timelineRun.base+(performance.now()-timelineRun.anchor)/1000,clips=ensureTimeline(active);
+ setTimelineClock(t);
+ let selectedVideo=null;
+ for(const clip of clips.filter(c=>c.track==="video"&&c.assetId&&timelineRun.nodes.has(c.id))){
+  const node=timelineRun.nodes.get(clip.id),local=t-Number(clip.start||0);
+  if(local>=0&&local<Number(clip.duration||1)){
+   selectedVideo=clip;
+   const wanted=Number(clip.trimIn||0)+local;
+   if(node.paused||Math.abs(node.currentTime-wanted)>.65){try{node.currentTime=wanted}catch(e){}}
+   node.volume=Math.min(1,Math.max(0,Number(clip.volume??100)/100));
+   if(node.paused)node.play().catch(()=>toast("Le navigateur a bloqué la lecture d’un média."));
+   if(timelineRun.videoClip!==clip.id){
+    const host=$("#timelinePreview");host.innerHTML="";node.controls=false;node.style.maxWidth="100%";node.style.maxHeight="280px";host.appendChild(node);timelineRun.videoClip=clip.id;host.dataset.activeClip=clip.id;
+   }
+  }else if(!node.paused)node.pause();
+ }
+ if(!selectedVideo){
+  if(timelineRun.videoClip){const old=timelineRun.nodes.get(timelineRun.videoClip);if(old)old.pause();timelineRun.videoClip=null}
+  const imageClip=clips.find(c=>c.track==="video"&&c.assetId&&t>=Number(c.start||0)&&t<Number(c.start||0)+Number(c.duration||1)&&!timelineRun.nodes.has(c.id));
+  const host=$("#timelinePreview");
+  if(imageClip&&timelineRun.urls.has(imageClip.id)){
+   if(host.dataset.activeClip!==imageClip.id){host.innerHTML='<img alt="'+esc(imageClip.name)+'" src="'+timelineRun.urls.get(imageClip.id)+'">';host.dataset.activeClip=imageClip.id}
+  }else if(host.dataset.activeClip){host.innerHTML="<span>Aucune image ou vidéo sur cette position.</span>";delete host.dataset.activeClip}
+ }
+ for(const clip of clips.filter(c=>c.track==="audio"||c.track==="voice")){
+  const node=timelineRun.nodes.get(clip.id);if(!node)continue;
+  const local=t-Number(clip.start||0),inside=local>=0&&local<Number(clip.duration||1);
+  if(inside){
+   const wanted=Number(clip.trimIn||0)+local;
+   if(node.paused||Math.abs(node.currentTime-wanted)>.8){try{node.currentTime=wanted}catch(e){}}
+   node.volume=Math.min(1,Math.max(0,Number(clip.volume??100)/100));
+   if(node.paused)node.play().catch(()=>toast("Le navigateur a bloqué la lecture d’un média audio."));
+  }else if(!node.paused)node.pause();
+ }
+ if(t>=timelineLength()){stopTimelinePlayback();setTimelineClock(timelineLength());return}
+ timelineRun.raf=requestAnimationFrame(syncTimelineFrame);
+}
+async function playTimeline(){
+ if(!active){toast("Ouvrez un projet avant de lancer la lecture.");return}
+ const start=Math.max(0,Number($("#timelineSeek").value)||0);
+ await prepareTimelineNodes();
+ timelineRun.base=start;timelineRun.anchor=performance.now();timelineRun.playing=true;
+ $("#timelinePlay").textContent="Ⅱ Lecture en cours";setTimelineClock(start);
+ timelineRun.raf=requestAnimationFrame(syncTimelineFrame);
+}
+$("#timelinePlay").addEventListener("click",playTimeline);
+$("#timelineStop").addEventListener("click",()=>{stopTimelinePlayback();setTimelineClock(0)});
+$("#timelineSeek").addEventListener("input",e=>{
+ const value=Number(e.target.value)||0;setTimelineClock(value);
+ if(timelineRun.playing){timelineRun.base=value;timelineRun.anchor=performance.now()}
+});
+
 $("#clipTrack").addEventListener("change",refreshTimelineSources);
 $("#timelineClipForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!active)return;
@@ -95,18 +180,18 @@ $("#timelineClipForm").addEventListener("submit",async e=>{
  const [kind,id]=value.split(":",2);let name="",assetId=null;
  if(kind==="scene"){const scene=ensureScenes(active).find(s=>s.id===id);if(!scene)return;name=scene.title}
  else{const file=(await listAssets(active.id)).find(a=>a.id===id);if(!file)return;name=file.name;assetId=file.id}
- ensureTimeline(active).push({id:"clip-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),track:$("#clipTrack").value,sourceKind:kind,sourceId:id,assetId,name,start:Math.max(0,Number($("#clipStart").value)||0),duration:Math.max(1,Number($("#clipDuration").value)||15),volume:Math.max(0,Math.min(200,Number($("#clipVolume").value)||0))});
- save();await renderTimelineEditor();toast("Clip ajouté à la timeline.");
+ ensureTimeline(active).push({id:"clip-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),track:$("#clipTrack").value,sourceKind:kind,sourceId:id,assetId,name,start:Math.max(0,Number($("#clipStart").value)||0),duration:Math.max(1,Number($("#clipDuration").value)||15),trimIn:Math.max(0,Number($("#clipTrimIn").value)||0),volume:Math.max(0,Math.min(200,Number($("#clipVolume").value)||0))});
+ save();await renderTimelineEditor();setTimelineClock(0);toast("Clip ajouté à la timeline.");
 });
 $("#timelineClipList").addEventListener("change",e=>{
  const field=e.target.dataset.clipField,id=e.target.dataset.clipId;if(!field||!active)return;
  const clip=ensureTimeline(active).find(c=>c.id===id);if(!clip)return;
- const limits={start:[0,7200],duration:[1,7200],volume:[0,200]},[min,max]=limits[field];
+ const limits={start:[0,7200],duration:[1,7200],trimIn:[0,7200],volume:[0,200]},[min,max]=limits[field];
  clip[field]=Math.max(min,Math.min(max,Number(e.target.value)||0));save();renderTimelineEditor();
 });
 document.addEventListener("click",async e=>{
  const del=e.target.closest("[data-delete-clip]"),preview=e.target.closest("[data-preview-clip]");
- if(del&&active){active.timelineClips=ensureTimeline(active).filter(c=>c.id!==del.dataset.deleteClip);save();await renderTimelineEditor();toast("Clip retiré de la timeline.")}
+ if(del&&active){stopTimelinePlayback();active.timelineClips=ensureTimeline(active).filter(c=>c.id!==del.dataset.deleteClip);save();await renderTimelineEditor();setTimelineClock(0);toast("Clip retiré de la timeline.")}
  if(preview&&active){
   const clip=ensureTimeline(active).find(c=>c.id===preview.dataset.previewClip);if(!clip||!clip.assetId)return;
   const file=(await listAssets(active.id)).find(a=>a.id===clip.assetId);if(!file)return;
