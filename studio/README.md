@@ -32,7 +32,7 @@ Ouvrir le fichier index.html dans un navigateur moderne. Les projets sont conser
 - La page d'accueil contient un lien de navigation « Studio » et une présentation dédiée.
 - Le dossier `studio/` est autonome : HTML, CSS et JavaScript chargés avec des chemins relatifs.
 - Cette intégration est préparée sur la branche `feature/univora-studio-wix-integration`; elle n'a pas encore été publiée sur Wix.
-- La publication doit envoyer les fichiers complets `index.html`, `studio/index.html`, `studio/studio.css` et `studio/studio.js`, sans remplacer les autres pages et médias du site.
+- La publication doit envoyer les fichiers complets `index.html`, `studio/index.html`, `studio/studio.css`, `studio/studio.js` et `studio/editorial-policy.js`, sans remplacer les autres pages et médias du site.
 
 ## Fonctionnalités créatives locales ajoutées
 - Bibliothèque de médias par projet avec stockage IndexedDB sur l'appareil et prévisualisation des images, vidéos et fichiers audio.
