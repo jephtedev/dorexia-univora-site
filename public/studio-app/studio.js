@@ -100,6 +100,7 @@ function stopTimelinePlayback(){
  for(const node of timelineRun.nodes.values()){node.pause();node.removeAttribute("src");node.load()}
  for(const url of timelineRun.urls.values())URL.revokeObjectURL(url);
  timelineRun.nodes.clear();timelineRun.urls.clear();timelineRun.videoClip=null;
+ $("#timelinePreview").innerHTML="<span>La lecture synchronisée des pistes apparaîtra ici.</span>";delete $("#timelinePreview").dataset.activeClip;
  $("#timelinePlay").textContent="▶ Lire la séquence";
 }
 async function prepareTimelineNodes(){
@@ -131,7 +132,7 @@ function syncTimelineFrame(){
    const wanted=Number(clip.trimIn||0)+local;
    if(node.paused||Math.abs(node.currentTime-wanted)>.65){try{node.currentTime=wanted}catch(e){}}
    node.volume=Math.min(1,Math.max(0,Number(clip.volume??100)/100));
-   if(node.paused)node.play().catch(()=>toast("Le navigateur a bloqué la lecture d’un média."));
+   if(node.paused&&node.dataset.blocked!=="1")node.play().catch(()=>{node.dataset.blocked="1";toast("Le navigateur a bloqué la lecture d’un média.")});
    if(timelineRun.videoClip!==clip.id){
     const host=$("#timelinePreview");host.innerHTML="";node.controls=false;node.style.maxWidth="100%";node.style.maxHeight="280px";host.appendChild(node);timelineRun.videoClip=clip.id;host.dataset.activeClip=clip.id;
    }
@@ -152,7 +153,7 @@ function syncTimelineFrame(){
    const wanted=Number(clip.trimIn||0)+local;
    if(node.paused||Math.abs(node.currentTime-wanted)>.8){try{node.currentTime=wanted}catch(e){}}
    node.volume=Math.min(1,Math.max(0,Number(clip.volume??100)/100));
-   if(node.paused)node.play().catch(()=>toast("Le navigateur a bloqué la lecture d’un média audio."));
+   if(node.paused&&node.dataset.blocked!=="1")node.play().catch(()=>{node.dataset.blocked="1";toast("Le navigateur a bloqué la lecture d’un média audio.")});
   }else if(!node.paused)node.pause();
  }
  if(t>=timelineLength()){stopTimelinePlayback();setTimelineClock(timelineLength());return}
