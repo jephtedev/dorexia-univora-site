@@ -35,7 +35,6 @@ $("#sceneCancel").addEventListener("click",()=>setTimeout(resetSceneForm,0));
 document.addEventListener("click",e=>{const edit=e.target.closest("[data-scene-edit]"),del=e.target.closest("[data-scene-delete]"),up=e.target.closest("[data-scene-up]"),down=e.target.closest("[data-scene-down]");if(edit)editScene(edit.dataset.sceneEdit);if(del&&active){active.scenes=ensureScenes(active).filter(s=>s.id!==del.dataset.sceneDelete);save();renderScenes();toast("Scène supprimée.")}if((up||down)&&active){const id=(up||down).dataset.sceneUp||(up||down).dataset.sceneDown;const arr=ensureScenes(active),i=arr.findIndex(s=>s.id===id),j=i+(up?-1:1);if(i>=0&&j>=0&&j<arr.length){[arr[i],arr[j]]=[arr[j],arr[i]];save();renderScenes()}}});
 
 render();
-})();
 /* Outils créatifs locaux : bibliothèque de médias, musique WAV et narration vocale. */
 const assetStoreName="univora-studio-assets";
 let musicBlob=null,musicUrl=null;
@@ -62,6 +61,60 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-remo
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 $("#exportProject").addEventListener("click",async()=>{if(!active)return;const files=await listAssets(active.id);const data={application:"UNIVORA Studio",version:1,exportedAt:new Date().toISOString(),project:{...active,assets:files.map(f=>({name:f.name,type:f.type,size:f.size}))}};downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),(active.name||"projet").replace(/[^a-z0-9-_]+/gi,"-").toLowerCase()+".univora.json");toast("Fichier projet exporté.")});
 function paintPoster(){const canvas=$("#posterCanvas"),ctx=canvas.getContext("2d"),format=$("#posterFormat").value;canvas.width=format==="square"?1080:format==="landscape"?1600:900;canvas.height=format==="square"?1080:format==="landscape"?900:1350;const palettes={night:["#071426","#163a63","#d4af37"],ocean:["#061b36","#12618a","#a9dff2"],warm:["#1d1110","#713d2a","#e8b56b"]},p=palettes[$("#posterColor").value];const g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,p[0]);g.addColorStop(.58,p[1]);g.addColorStop(1,"#050b16");ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle=p[2]+"88";ctx.lineWidth=3;ctx.beginPath();ctx.arc(canvas.width*.72,canvas.height*.31,canvas.width*.28,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(canvas.width*.72,canvas.height*.31,canvas.width*.22,0,Math.PI*2);ctx.stroke();ctx.fillStyle=p[2];ctx.font="700 "+Math.round(canvas.width*.027)+"px Arial";ctx.fillText("DORÉXIA UNIVORA™",canvas.width*.08,canvas.height*.1);ctx.fillStyle="#ffffff";ctx.font="800 "+Math.round(canvas.width*.085)+"px Arial";const title=$("#posterTitle").value.trim()||"VOTRE TITRE";const words=title.split(/\s+/);let lines=[],line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>canvas.width*.78&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);let y=canvas.height*.67;for(const row of lines.slice(0,4)){ctx.fillText(row,canvas.width*.08,y);y+=canvas.height*.095}ctx.fillStyle=p[2];ctx.fillRect(canvas.width*.08,y+canvas.height*.018,canvas.width*.2,5);ctx.fillStyle="#dce5f0";ctx.font="500 "+Math.round(canvas.width*.027)+"px Arial";ctx.fillText($("#posterSubtitle").value.trim().slice(0,75),canvas.width*.08,y+canvas.height*.075);ctx.fillStyle="#aabbd0";ctx.font="600 "+Math.round(canvas.width*.018)+"px Arial";ctx.fillText("L’INNOVATION NE S’ARRÊTE JAMAIS",canvas.width*.08,canvas.height*.94)}
-$("#renderPoster").addEventListener("click",()=>{paintPoster();toast("Aperçu de l’affiche actualisé.")});
+$("#renderPoster").addEventListener("click",()=>{paintPoster();
+
+// Éditeur multipiste : clips, positions, durées et volumes sont conservés avec le projet.
+function ensureTimeline(p){if(!Array.isArray(p.timelineClips))p.timelineClips=[];return p.timelineClips}
+async function refreshTimelineSources(){
+ if(!active)return;
+ const sel=$("#clipSource"),track=$("#clipTrack").value,scenes=ensureScenes(active);
+ const files=await listAssets(active.id).catch(()=>[]);
+ const allowed=files.filter(f=>track==="video"?(f.type.startsWith("video/")||f.type.startsWith("image/")):f.type.startsWith("audio/"));
+ const sceneOptions=track==="video"?scenes.map(s=>'<option value="scene:'+esc(s.id)+'">Scène : '+esc(s.title)+'</option>').join(""):"";
+ const assetOptions=allowed.map(a=>'<option value="asset:'+esc(a.id)+'">Média : '+esc(a.name)+'</option>').join("");
+ sel.innerHTML='<option value="">Choisir une scène ou un média</option>'+sceneOptions+assetOptions;
+}
+async function renderTimelineEditor(){
+ if(!active)return;
+ const clips=ensureTimeline(active),files=await listAssets(active.id).catch(()=>[]);
+ const total=Math.max(30,...ensureScenes(active).reduce((n,s)=>n+Number(s.duration||0),0),...clips.map(c=>Number(c.start||0)+Number(c.duration||1)));
+ const lanes=["video","audio","voice"];
+ $("#timelineLanes").innerHTML=lanes.map(track=>{
+  const rows=clips.filter(c=>c.track===track).sort((a,b)=>a.start-b.start);
+  const blocks=rows.map(c=>'<div class="timeline-block '+track+'" style="left:'+Math.min(99,Math.max(0,Number(c.start)||0)/total*100)+'%;width:'+Math.max(3,Math.min(100,(Number(c.duration)||1)/total*100))+'%" title="'+esc(c.name)+'"><b>'+esc(c.name)+'</b><small>'+Number(c.start||0)+'s · '+Number(c.duration||1)+'s</small></div>').join("");
+  return '<div class="timeline-lane"><div class="lane-label">'+({video:"VIDÉO",audio:"MUSIQUE",voice:"VOIX"}[track])+'</div><div class="lane-track" style="min-width:'+Math.max(100,total*5)+'px"><div class="lane-ruler">0 s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/4)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total/2)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total*.75)+' s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+Math.round(total)+' s</div>'+blocks+'</div></div>';
+ }).join("");
+ $("#timelineClipList").innerHTML=clips.length?clips.map(c=>'<article class="timeline-clip-edit"><div><b>'+esc(c.name)+'</b><small>'+({video:"Piste vidéo",audio:"Piste musique",voice:"Piste voix"}[c.track])+'</small></div><label>Début (s)<input type="number" min="0" max="7200" value="'+Number(c.start||0)+'" data-clip-field="start" data-clip-id="'+esc(c.id)+'"></label><label>Durée (s)<input type="number" min="1" max="7200" value="'+Number(c.duration||1)+'" data-clip-field="duration" data-clip-id="'+esc(c.id)+'"></label><label>Volume (%)<input type="number" min="0" max="200" value="'+Number(c.volume??100)+'" data-clip-field="volume" data-clip-id="'+esc(c.id)+'"></label><div class="clip-actions">'+(c.assetId?'<button type="button" data-preview-clip="'+esc(c.id)+'">▶ Aperçu</button>':"")+'<button type="button" class="danger" data-delete-clip="'+esc(c.id)+'">Retirer</button></div></article>').join(""):'<div class="scene-empty">Aucun clip dans la timeline. Choisissez une source ci-dessus.</div>';
+}
+$("#clipTrack").addEventListener("change",refreshTimelineSources);
+$("#timelineClipForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!active)return;
+ const value=$("#clipSource").value;if(!value){toast("Choisissez une source avant d’ajouter le clip.");return}
+ const [kind,id]=value.split(":",2);let name="",assetId=null;
+ if(kind==="scene"){const scene=ensureScenes(active).find(s=>s.id===id);if(!scene)return;name=scene.title}
+ else{const file=(await listAssets(active.id)).find(a=>a.id===id);if(!file)return;name=file.name;assetId=file.id}
+ ensureTimeline(active).push({id:"clip-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),track:$("#clipTrack").value,sourceKind:kind,sourceId:id,assetId,name,start:Math.max(0,Number($("#clipStart").value)||0),duration:Math.max(1,Number($("#clipDuration").value)||15),volume:Math.max(0,Math.min(200,Number($("#clipVolume").value)||0))});
+ save();await renderTimelineEditor();toast("Clip ajouté à la timeline.");
+});
+$("#timelineClipList").addEventListener("change",e=>{
+ const field=e.target.dataset.clipField,id=e.target.dataset.clipId;if(!field||!active)return;
+ const clip=ensureTimeline(active).find(c=>c.id===id);if(!clip)return;
+ const limits={start:[0,7200],duration:[1,7200],volume:[0,200]},[min,max]=limits[field];
+ clip[field]=Math.max(min,Math.min(max,Number(e.target.value)||0));save();renderTimelineEditor();
+});
+document.addEventListener("click",async e=>{
+ const del=e.target.closest("[data-delete-clip]"),preview=e.target.closest("[data-preview-clip]");
+ if(del&&active){active.timelineClips=ensureTimeline(active).filter(c=>c.id!==del.dataset.deleteClip);save();await renderTimelineEditor();toast("Clip retiré de la timeline.")}
+ if(preview&&active){
+  const clip=ensureTimeline(active).find(c=>c.id===preview.dataset.previewClip);if(!clip||!clip.assetId)return;
+  const file=(await listAssets(active.id)).find(a=>a.id===clip.assetId);if(!file)return;
+  const host=$("#timelinePreview"),url=URL.createObjectURL(file.blob);
+  host.innerHTML=file.type.startsWith("video/")?'<video controls src="'+url+'"></video>':file.type.startsWith("audio/")?'<audio controls src="'+url+'"></audio>':file.type.startsWith("image/")?'<img alt="'+esc(file.name)+'" src="'+url+'">':'<span>Aperçu non disponible.</span>';
+ }
+});
+
+refreshTimelineSources();
+renderTimelineEditor();
+})();toast("Aperçu de l’affiche actualisé.")});
 $("#downloadPoster").addEventListener("click",()=>{$("#posterCanvas").toBlob(blob=>{if(blob)downloadBlob(blob,"univora-affiche.png")})});
 paintPoster();
