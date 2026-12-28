@@ -442,4 +442,6 @@ model MusicGeneration {
 
   @@index([userId, createdAt])
   @@index([status, queuedAt])
+  @@index([status, nextAttemptAt])
+  @@index([leaseExpiresAt])
 }
