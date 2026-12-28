@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hashMusicWorkerLeaseToken } from "../../lib/music/worker-queue";
+import { hashMusicWorkerLeaseToken } from "../../lib/music/lease-token";
 
 test("worker lease tokens are stored as deterministic SHA-256 digests", () => {
   const token = "a".repeat(48);
