@@ -1,13 +1,10 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { hashMusicWorkerLeaseToken } from "@/lib/music/lease-token";
 import { prisma } from "@/lib/db/prisma";
 
 const DEFAULT_LEASE_MS = 2 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
-
-export function hashMusicWorkerLeaseToken(token: string): string {
-  return createHash("sha256").update(token, "utf8").digest("hex");
-}
 
 export interface MusicWorkerClaim {
   id: string;
