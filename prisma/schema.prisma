@@ -428,6 +428,11 @@ model MusicGeneration {
   costApprovedAt        DateTime?
   privateStorageKey     String?               @db.VarChar(512)
   failureCode           String?               @db.VarChar(80)
+  attempts              Int                   @default(0)
+  leaseTokenHash        String?               @db.VarChar(64)
+  leaseExpiresAt        DateTime?
+  lastAttemptAt         DateTime?
+  nextAttemptAt         DateTime              @default(now())
   queuedAt              DateTime              @default(now())
   startedAt             DateTime?
   completedAt           DateTime?
