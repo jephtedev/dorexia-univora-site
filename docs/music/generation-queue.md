@@ -45,7 +45,7 @@ Les index permettent de retrouver l'historique d'un utilisateur et les tâches e
 
 La fonction `canTransitionMusicGeneration` centralise la vérification de ces transitions. Les événements répétés et les tentatives de réouverture d'un état terminal sont rejetés. Toute transition doit être exécutée côté serveur, jamais imposée par le client.
 
-## Ce qui n'est pas encore activé
+## Préparation de l'adaptateur ACE-Step 1.5\n\nLe module `lib/music/providers/ace-step.ts` traduit un brief UNIVORA validé vers le contrat JSON documenté par ACE-Step (`/release_task`) et valide strictement l'enveloppe de réponse et l'identifiant de tâche. Les tests couvrent les briefs chantés en français, les instrumentaux et les réponses invalides.\n\nCette couche est volontairement un adaptateur de traduction/parsing uniquement : elle ne fait aucun appel réseau, ne configure aucune URL, ne stocke aucun secret et n'est pas enregistrée dans `getMusicProvider()`. L'API ACE-Step documente une file et un stockage de tâches en mémoire ; son serveur API doit être exécuté avec un seul worker. La future intégration devra donc fournir une instance persistante, isolée et authentifiée, un worker UNIVORA durable et un transfert des fichiers audio vers le stockage privé avant d'activer le moteur.\n\n## Ce qui n'est pas encore activé
 
 - aucun adaptateur fournisseur ;
 - aucune file de travail ni worker ;
