@@ -11,7 +11,7 @@ after(() => {
 });
 
 test("Wix token encryption round-trips without storing plaintext", async () => {
-  const { encryptWixToken, decryptWixToken } = await import("@/lib/auth/wix-token-crypto");
+  const { encryptWixToken, decryptWixToken } = await import("../../lib/auth/wix-token-crypto");
   const token = "wix-secret-access-token-value";
   const encrypted = encryptWixToken(token);
   assert.notEqual(encrypted, token);
