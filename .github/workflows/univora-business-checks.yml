@@ -9,6 +9,7 @@ on:
     branches:
       - feature/univora-business-foundation
       - feature/univora-studio-wix-integration
+      - feature/dorexia-video-control-center
 
 jobs:
   validate:
