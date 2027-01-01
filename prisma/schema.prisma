@@ -16,7 +16,7 @@ enum MembershipRole {
   VIEWER
 }
 
-enum AuthTokenType {
+enum WixMemberIdentityStatus {\n  PENDING\n  ACTIVE\n  REVOKED\n}\n\nenum AuthTokenType {
   EMAIL_VERIFICATION
   PASSWORD_RESET
 }
@@ -444,4 +444,25 @@ model MusicGeneration {
   @@index([status, queuedAt])
   @@index([status, nextAttemptAt])
   @@index([leaseExpiresAt])
+}
+\n\nmodel WixMemberIdentity {
+  id                     String                  @id @default(cuid())
+  userId                 String
+  wixSiteId              String                  @db.VarChar(64)
+  wixMemberId            String                  @db.VarChar(128)
+  status                 WixMemberIdentityStatus @default(PENDING)
+  accessTokenCiphertext  String?                 @db.Text
+  refreshTokenCiphertext String?                 @db.Text
+  accessTokenExpiresAt   DateTime?
+  scopes                 String[]                @default([])
+  linkedAt               DateTime?
+  lastSyncedAt           DateTime?
+  user                   User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+
+  @@unique([userId, wixSiteId])
+  @@unique([wixSiteId, wixMemberId])
+  @@index([userId, status])
+  @@index([status, accessTokenExpiresAt])
 }
