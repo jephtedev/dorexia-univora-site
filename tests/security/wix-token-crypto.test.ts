@@ -19,7 +19,7 @@ test("Wix token encryption round-trips without storing plaintext", async () => {
 });
 
 test("Wix token envelope rejects tampering", async () => {
-  const { encryptWixToken, decryptWixToken } = await import("@/lib/auth/wix-token-crypto");
+  const { encryptWixToken, decryptWixToken } = await import("../../lib/auth/wix-token-crypto");
   const encrypted = encryptWixToken("sensitive-refresh-token");
   const parts = encrypted.split(".");
   parts[3] = Buffer.from("tampered-value").toString("base64url");
@@ -27,7 +27,7 @@ test("Wix token envelope rejects tampering", async () => {
 });
 
 test("Wix token crypto rejects missing or malformed keys", async () => {
-  const { encryptWixToken } = await import("@/lib/auth/wix-token-crypto");
+  const { encryptWixToken } = await import("../../lib/auth/wix-token-crypto");
   process.env.WIX_TOKEN_ENCRYPTION_KEY = "not-a-valid-key";
   assert.throws(() => encryptWixToken("token"));
   process.env.WIX_TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
