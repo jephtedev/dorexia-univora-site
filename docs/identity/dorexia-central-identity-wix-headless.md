@@ -132,3 +132,14 @@ Ce socle n'est pas encore un serveur OAuth complet : les routes d'autorisation e
 Le flux Wix « Bring Your Own Identity Provider » attend un fournisseur d'identité externe réellement exploitable. Il faudra donc compléter les endpoints OAuth centraux et la synchronisation Wix (recherche/création contrôlée du membre, génération de jetons via `getMemberTokensForExternalLogin()`, stockage chiffré) avant de parler de connexion Wix active.
 
 Aucun secret, client Wix, membre Wix, domaine DNS, paramètre SSO, site publié ou environnement de production n'a été modifié.
+
+
+## Registre des applications DORÉXIA
+
+Un registre de clients OAuth côté serveur est disponible dans `lib/auth/oauth-client-registry.ts`.
+Il est configuré via `DOREXIA_OAUTH_CLIENTS_JSON`, variable d'environnement serveur uniquement.
+Le registre est vide par défaut : aucun produit DORÉXIA ne peut obtenir de code d'autorisation tant que son identifiant, ses URI de retour HTTPS exactes et ses portées autorisées ne sont pas configurés.
+
+Les URI avec joker, en HTTP, avec identifiants intégrés ou fragment sont rejetées. Les URI de retour sont comparées exactement, sans sous-domaines ni préfixes implicites. Les identifiants clients et portées dupliqués sont rejetés. Les tests dédiés sont dans `tests/auth/oauth-client-registry.test.ts`.
+
+Cette configuration n'est pas encore renseignée avec des clients réels : les identifiants et callbacks officiels des applications DORÉXIA restent à confirmer. Aucune authentification inter-applications n'est donc déclarée opérationnelle à ce stade.
