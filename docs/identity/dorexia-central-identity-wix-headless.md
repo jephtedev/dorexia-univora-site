@@ -88,3 +88,24 @@ Architecture documentée uniquement. Aucun client Wix n'a été créé, aucune c
 
 ### Limite actuelle
 Le flux OAuth Wix n'est pas encore activé. Aucun client OAuth Wix ni clé API n'est configuré, aucune identité n'est synchronisée, et aucun jeton réel n'est enregistré. L'implémentation du callback et l'appel `getMemberTokensForExternalLogin()` attendent la configuration officielle du client Headless, les URI de redirection autorisées et les secrets stockés dans le gestionnaire de secrets de l'hébergement.
+
+
+## Précisions issues du tutoriel officiel Wix
+- Le flux externe Wix s'appuie sur un client Headless OAuth (client ID) et une clé API Wix ayant la permission Members & Contacts.
+- Le client SDK utilise `OAuthStrategy({ clientId, tokens })`; les jetons visiteur doivent être présents avant l'appel d'administration `getMemberTokensForExternalLogin()`.
+- Le tutoriel Wix de référence utilise un fournisseur externe OAuth (ex. GitHub), puis récupère l'e-mail, recherche/crée le membre Wix et génère les jetons Wix. Pour DORÉXIA, le fournisseur externe sera notre authentification centrale, avec une callback signée et protégée contre le rejeu.
+- Important : le flux « Bring Your Own Identity Provider » n'est pas pris en charge par Wix Astro Integration. Le type exact d'intégration du site doit donc être confirmé avant de coder la callback.
+- Le client ID Wix n'est pas un secret ; la clé API Wix est strictement serveur. Un client secret n'est pas nécessaire pour le flux OAuth membre décrit ici, sauf si un autre flux d'administration l'exige.
+
+## Préparation Wix requise
+Dans le tableau de bord du projet Headless, ouvrir **Headless Settings** et créer/configurer un client pour le site DORÉXIA :
+- autoriser le domaine HTTPS final du site ;
+- enregistrer les URL de redirection/callback utilisées par le flux central DORÉXIA ;
+- relever le client ID ;
+- générer une clé API avec le minimum de permissions **Members & Contacts** ;
+- conserver la clé dans le gestionnaire de secrets du serveur, jamais dans le navigateur ou GitHub.
+
+Documentation Wix consultée :
+- https://dev.wix.com/docs/go-headless/authentication/members/identity-providers/bring-your-own-identity-provider
+- https://dev.wix.com/docs/go-headless/self-managed-headless/tutorials/other-tutorials/set-up-an-externally-managed-login-flow-with-next-js-and-github
+- https://dev.wix.com/docs/go-headless/authentication/setup/create-an-sdk-client-with-oauth
