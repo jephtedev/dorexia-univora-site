@@ -1,0 +1,77 @@
+# DORÉXIA Central Identity ↔ Wix Headless Integration
+
+## Décision produit validée
+DORÉXIA Central Identity est la source d'autorité pour l'identité, les identifiants, la vérification e-mail, les sessions et les règles de sécurité de l'écosystème. Wix Members ne devient pas le fournisseur principal d'identité.
+
+## Site Wix cible
+- Site : DORÉXIA UNIVORA — UNIVORA
+- Wix site ID : 1afc56df-27c2-423a-b2de-27f878b8b123
+- URL actuelle : https://headless-lzllnhsrynb-jephtemanwana-140d.wix-site-host.com/
+- Type de site : Wix Headless / Editorless
+- Langue : français
+- Région : RDC
+- Fuseau : Africa/Kinshasa
+- Devise Wix actuellement configurée : INR. À vérifier et corriger avec l'accord du propriétaire avant toute facturation Wix.
+
+## Architecture cible
+1. L'utilisateur s'inscrit/se connecte auprès de DORÉXIA Central Identity.
+2. Le serveur DORÉXIA valide les identifiants, l'e-mail vérifié, les sessions, les permissions et les exigences 2FA.
+3. Pour les fonctions Wix qui exigent une identité de membre Wix, le backend associe le compte DORÉXIA à un Wix member ID et établit la session Wix selon le flux Wix « Bring Your Own Identity Provider ».
+4. Les jetons Wix d'accès/renouvellement sont stockés uniquement côté serveur, chiffrés et renouvelés/révoqués selon le cycle de vie de session.
+5. Les applications DORÉXIA (Video Creator, Music et futures applications) consomment le jeton/session DORÉXIA, jamais un mot de passe Wix.
+6. Le navigateur ne reçoit jamais la clé API Wix, les secrets d'application, les jetons d'administration ou les secrets du fournisseur d'identité.
+
+## Point technique Wix confirmé
+La documentation Wix « Bring Your Own Identity Provider » décrit un flux où le fournisseur externe authentifie l'utilisateur, le serveur recherche ou crée le membre Wix, puis demande les jetons de membre Wix via `getMemberTokensForExternalLogin()`. Cela nécessite un projet Headless auto-géré, un client Headless configuré et une clé API Wix avec les permissions Members & Contacts. Cette clé est strictement serveur.
+Documentation : https://dev.wix.com/docs/go-headless/authentication/members/identity-providers/bring-your-own-identity-provider
+
+## Règles de sécurité et de cohérence
+- Identifiant immuable DORÉXIA : `dorexiaUserId`; ne jamais utiliser l'adresse e-mail comme clé primaire durable.
+- Table de liaison dédiée : `WixMemberIdentity(dorexiaUserId, wixSiteId, wixMemberId, status, linkedAt, lastSyncedAt)`, avec contrainte unique par site et membre.
+- Vérifier l'adresse e-mail et gérer explicitement les collisions/compte existant avant toute association automatique.
+- Ne jamais fusionner automatiquement deux comptes sur la seule égalité d'e-mail non vérifié.
+- Utiliser des opérations idempotentes pour la création/liaison de membre.
+- En cas d'indisponibilité Wix, la connexion DORÉXIA doit rester possible ; seules les fonctionnalités Wix nécessitant une session Wix sont temporairement indisponibles.
+- Déconnexion DORÉXIA : révoquer la session centrale et invalider/révoquer les jetons Wix liés selon les possibilités API.
+- Journaliser liaison, création, renouvellement, révocation et échec sans consigner les jetons.
+- Les permissions d'administration DORÉXIA restent indépendantes des rôles Wix et des rôles Business/Organization existants.
+- Pas de SSO cross-domain basé sur un jeton DORÉXIA dans une URL. Utiliser un flux d'autorisation à code court, à usage unique, avec PKCE/state/nonce selon le protocole retenu, ou une session partagée sécurisée sous un domaine parent contrôlé.
+- Cookies de session : Secure, HttpOnly, SameSite adapté, rotation et protection CSRF.
+- Aucune synchronisation de données personnelles non nécessaires.
+
+## Étapes d'intégration
+### Étape A — Préparation (sans modifier le site Wix)
+- Confirmer le domaine final et la stratégie de domaines/sous-domaines.
+- Vérifier la configuration du client Headless Wix et les permissions de la clé API.
+- Auditer le schéma Prisma et le mécanisme de session DORÉXIA existants.
+- Définir la table de liaison et les contrats de synchronisation.
+
+### Étape B — Implémentation sur branche de fonctionnalité
+- Ajouter le service serveur d'identité Wix.
+- Ajouter la table de liaison et les tests de migration.
+- Ajouter les flux de connexion, liaison, renouvellement et déconnexion.
+- Ajouter les tests de collisions d'e-mail, de rejeu, de révocation, d'échec Wix et de fuite de secrets.
+- Ne pas réutiliser les rôles de MembershipRole des organisations comme rôles globaux DORÉXIA.
+
+### Étape C — Intégration UX
+- Le bouton « Se connecter » du site Wix renvoie vers l'authentification centrale DORÉXIA.
+- Après authentification, retour vers le site Wix via un callback autorisé et validé.
+- Entrée Video Creator dans la navigation du site principal, ouvrant l'application DORÉXIA sur le même compte.
+- Les pages publiques Wix restent accessibles sans compte.
+- Le compte DORÉXIA est la seule interface de gestion du mot de passe et de récupération.
+
+### Étape D — Validation contrôlée
+- Test sur environnement de développement Wix et prévisualisation.
+- Vérifier la continuité de session, logout, comptes existants, permissions et audit.
+- Aucun changement de production, publication, achat, abonnement ou activation payante sans validation explicite du propriétaire.
+
+## Éléments manquants avant connexion réelle
+- Domaine personnalisé définitif et contrôle DNS.
+- Headless Client Wix configuré (client ID / redirect URIs).
+- Clé API Wix serveur avec permissions minimales Members & Contacts, fournie/configurée dans le gestionnaire de secrets d'hébergement, jamais dans GitHub.
+- Domaine de déploiement de l'application centrale et URL callback HTTPS.
+- Confirmation du comportement des membres Wix existants et stratégie de liaison.
+- Vérification de l'offre Wix et des éventuels coûts de fonctionnalités nécessaires.
+
+## Statut
+Architecture documentée uniquement. Aucun client Wix n'a été créé, aucune clé API n'a été demandée ou stockée, aucun membre Wix n'a été créé/modifié, aucun code d'authentification Wix n'a été connecté et le site publié n'a pas été modifié.
