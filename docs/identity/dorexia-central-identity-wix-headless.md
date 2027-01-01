@@ -75,3 +75,16 @@ Documentation : https://dev.wix.com/docs/go-headless/authentication/members/iden
 
 ## Statut
 Architecture documentée uniquement. Aucun client Wix n'a été créé, aucune clé API n'a été demandée ou stockée, aucun membre Wix n'a été créé/modifié, aucun code d'authentification Wix n'a été connecté et le site publié n'a pas été modifié.
+
+
+## Implémentation initiale — branche de fonctionnalité
+- Ajout du modèle Prisma `WixMemberIdentity`, lié à `User` et limité par site Wix.
+- Un seul membre Wix par compte DORÉXIA et par site ; un membre Wix ne peut pas être associé à plusieurs comptes DORÉXIA sur le même site.
+- États de liaison : PENDING, ACTIVE, REVOKED.
+- Jetons Wix stockés uniquement sous forme chiffrée AES-256-GCM ; la clé est une variable serveur distincte et n'est pas dans Git.
+- Migration SQL ajoutée, non exécutée sur une base de données.
+- Tests unitaires ajoutés pour le chiffrement, le rejet des altérations et les clés invalides.
+- Variables d'environnement documentées dans `.env.example` avec valeurs factices uniquement.
+
+### Limite actuelle
+Le flux OAuth Wix n'est pas encore activé. Aucun client OAuth Wix ni clé API n'est configuré, aucune identité n'est synchronisée, et aucun jeton réel n'est enregistré. L'implémentation du callback et l'appel `getMemberTokensForExternalLogin()` attendent la configuration officielle du client Headless, les URI de redirection autorisées et les secrets stockés dans le gestionnaire de secrets de l'hébergement.
