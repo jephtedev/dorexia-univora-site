@@ -109,3 +109,26 @@ Documentation Wix consultée :
 - https://dev.wix.com/docs/go-headless/authentication/members/identity-providers/bring-your-own-identity-provider
 - https://dev.wix.com/docs/go-headless/self-managed-headless/tutorials/other-tutorials/set-up-an-externally-managed-login-flow-with-next-js-and-github
 - https://dev.wix.com/docs/go-headless/authentication/setup/create-an-sdk-client-with-oauth
+
+
+## Socle OAuth central — première implémentation
+
+Sur la branche de fonctionnalité, un premier socle de codes d'autorisation OAuth a été ajouté pour préparer le passage sécurisé entre DORÉXIA Central Identity et les applications de l'écosystème :
+
+- Modèle Prisma `OAuthAuthorizationCode`, lié à l'utilisateur DORÉXIA.
+- Code aléatoire opaque de 256 bits ; seule son empreinte SHA-256 est persistée.
+- Expiration courte de cinq minutes et consommation à usage unique, protégée contre les appels concurrents.
+- Liaison stricte au `clientId`, à l'URI de redirection exacte et au challenge PKCE S256.
+- Vérification du PKCE en comparaison à temps constant.
+- Aucun jeton brut enregistré dans cette table.
+
+Service : `lib/auth/oauth-authorization-code.ts`.
+Migration : `prisma/migrations/20270101100000_oauth_authorization_codes/migration.sql`.
+
+### Limites avant de rendre le flux utilisable
+
+Ce socle n'est pas encore un serveur OAuth complet : les routes d'autorisation et d'échange de jetons, le registre serveur des clients autorisés, l'interface de connexion centrale et les tests d'intégration restent à construire. La migration est présente dans Git, mais n'a pas été appliquée à une base de données.
+
+Le flux Wix « Bring Your Own Identity Provider » attend un fournisseur d'identité externe réellement exploitable. Il faudra donc compléter les endpoints OAuth centraux et la synchronisation Wix (recherche/création contrôlée du membre, génération de jetons via `getMemberTokensForExternalLogin()`, stockage chiffré) avant de parler de connexion Wix active.
+
+Aucun secret, client Wix, membre Wix, domaine DNS, paramètre SSO, site publié ou environnement de production n'a été modifié.
