@@ -89,6 +89,7 @@ model User {
   auditLogs    AuditLog[]
   musicGenerations MusicGeneration[]
   wixIdentities     WixMemberIdentity[]
+  oauthAuthorizationCodes OAuthAuthorizationCode[]
   passwordHash String?      @db.VarChar(255)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -474,4 +475,22 @@ model WixMemberIdentity {
   @@unique([wixSiteId, wixMemberId])
   @@index([userId, status])
   @@index([status, accessTokenExpiresAt])
+}
+
+
+model OAuthAuthorizationCode {
+  id            String   @id @default(cuid())
+  userId        String
+  clientId      String   @db.VarChar(128)
+  redirectUri   String   @db.VarChar(2048)
+  codeHash      String   @unique @db.VarChar(64)
+  codeChallenge String   @db.VarChar(128)
+  scope         String   @db.VarChar(512)
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+
+  @@index([userId, expiresAt])
+  @@index([clientId, expiresAt])
 }
